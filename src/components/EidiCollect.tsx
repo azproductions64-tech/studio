@@ -2,10 +2,13 @@
 "use client"
 
 import React, { useRef, useEffect, useState } from "react";
-import * as THREE from "three";
+import * as THREE from "this";
+import * as THREE_INST from "three";
 import { gsap } from "gsap";
 import Link from "next/link";
-import { RefreshCcw, Home } from "lucide-react";
+import { RefreshCcw } from "lucide-react";
+
+const THREE = THREE_INST;
 
 export function EidiCollect() {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -104,7 +107,6 @@ export function EidiCollect() {
 
     const keyHandler = (e: KeyboardEvent) => {
       if (gameOver) return;
-      // Prevent browser scrolling on arrow/space keys
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) {
         e.preventDefault();
       }
@@ -261,10 +263,10 @@ export function EidiCollect() {
     <div className="relative w-full h-full overflow-hidden bg-black">
       <div ref={mountRef} className="w-full h-full" />
 
-      {/* Score Overlay */}
-      <div className="absolute top-8 left-8 text-white font-headline drop-shadow-lg pointer-events-none">
-        <div className="text-4xl font-bold flex items-center gap-3">
-          🌙 <span className="text-accent">Eidi: {score}</span>
+      {/* Score Overlay - Moved to top right and emojis removed */}
+      <div className="absolute top-8 right-8 text-white font-headline drop-shadow-lg pointer-events-none text-right">
+        <div className="text-4xl font-bold flex items-center justify-end gap-3">
+          <span className="text-accent">Eidi: {score}</span>
         </div>
         <div className="text-xl opacity-70 mt-1 uppercase tracking-widest font-serif italic">Level: {level.name}</div>
       </div>
@@ -287,8 +289,7 @@ export function EidiCollect() {
               
               <Link href="/">
                 <button className="flex items-center justify-center gap-3 w-full py-5 bg-white/5 border border-white/10 text-white text-xl font-bold rounded-full hover:bg-white/10 transition-colors shadow-lg">
-                  <Home className="w-6 h-6" />
-                  Back to Greeting
+                  Back
                 </button>
               </Link>
             </div>
