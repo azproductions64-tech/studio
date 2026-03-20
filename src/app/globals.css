@@ -46,6 +46,17 @@
   clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 25% 100%);
 }
 
+.curtain-creases {
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 0, 0, 0.3) 10%,
+    transparent 20%
+  );
+  mask-image: linear-gradient(to bottom, black, transparent);
+  pointer-events: none;
+}
+
 .gold-glow {
   text-shadow: 0 0 10px rgba(255, 255, 200, 0.4), 
                0 0 20px rgba(255, 255, 200, 0.2);
