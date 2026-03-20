@@ -13,6 +13,7 @@ export function RealisticLantern({ size = 100, className, topOffset = 0 }: Reali
   const [isLit, setIsLit] = useState(false)
   const [isToggled, setIsToggled] = useState(false)
   const [isShaking, setIsShaking] = useState(false)
+  const [isHovered, setIsHovered] = useState(false)
 
   // Auto-ignite immediately
   useEffect(() => {
@@ -27,7 +28,7 @@ export function RealisticLantern({ size = 100, className, topOffset = 0 }: Reali
     e.stopPropagation()
     setIsToggled(!isToggled)
     setIsShaking(true)
-    // Stop shaking after a short duration
+    // Stop shaking after a short duration for the click effect
     setTimeout(() => setIsShaking(false), 800)
   }
 
@@ -40,7 +41,7 @@ export function RealisticLantern({ size = 100, className, topOffset = 0 }: Reali
         "relative cursor-pointer transition-all duration-700 ease-in-out",
         isLit && !isToggled && "lantern-on",
         isLit && isToggled && "lantern-on-intense",
-        isShaking && "lantern-shake-anim",
+        (isShaking || isHovered) && "lantern-shake-anim",
         className
       )}
       style={{ 
@@ -49,6 +50,8 @@ export function RealisticLantern({ size = 100, className, topOffset = 0 }: Reali
         marginTop: topOffset
       }}
       onClick={handleToggle}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
     >
       <svg viewBox="0 0 100 160" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full overflow-visible">
         <defs>
