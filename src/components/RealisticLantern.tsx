@@ -12,6 +12,9 @@ interface RealisticLanternProps {
 export function RealisticLantern({ size = 100, className, delay = "0s" }: RealisticLanternProps) {
   const [isLit, setIsLit] = useState(false)
 
+  // Dark yellow color for the glow
+  const darkYellow = "200, 180, 0"
+
   return (
     <div 
       className={cn(
@@ -24,7 +27,10 @@ export function RealisticLantern({ size = 100, className, delay = "0s" }: Realis
         height: size * 1.6,
         animationDelay: delay 
       }}
-      onClick={() => setIsLit(!isLit)}
+      onClick={(e) => {
+        e.stopPropagation() // Prevent triggering curtain scroll if clicked
+        setIsLit(!isLit)
+      }}
     >
       <svg viewBox="0 0 100 160" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
         <defs>
@@ -34,8 +40,8 @@ export function RealisticLantern({ size = 100, className, delay = "0s" }: Realis
             <stop offset="100%" stopColor="#1a1a1a" />
           </linearGradient>
           <radialGradient id="innerGlow" cx="50%" cy="60%" r="50%">
-            <stop offset="0%" stopColor="hsl(var(--accent))" stopOpacity="0.8" />
-            <stop offset="100%" stopColor="hsl(var(--accent))" stopOpacity="0" />
+            <stop offset="0%" stopColor={`rgba(${darkYellow}, 0.8)`} />
+            <stop offset="100%" stopColor={`rgba(${darkYellow}, 0)`} />
           </radialGradient>
         </defs>
 
@@ -54,12 +60,12 @@ export function RealisticLantern({ size = 100, className, delay = "0s" }: Realis
         <rect x="20" y="50" width="60" height="70" fill={isLit ? "url(#innerGlow)" : "rgba(255,255,255,0.05)"} rx="2" className="transition-all duration-1000" />
         
         {/* Intricate Geometric Pattern */}
-        <path d="M20 70H80M20 95H80M40 50V120M60 50V120" stroke="hsl(var(--accent) / 0.15)" strokeWidth="0.5" />
+        <path d="M20 70H80M20 95H80M40 50V120M60 50V120" stroke="rgba(200, 180, 0, 0.15)" strokeWidth="0.5" />
         
         {/* The Candle/Light Source */}
         {isLit && (
           <g className="animate-pulse">
-            <path d="M45 105 Q50 85 55 105 Z" fill="#FFA500" />
+            <path d="M45 105 Q50 85 55 105 Z" fill="#CCAC00" />
             <circle cx="50" cy="100" r="12" fill="white" opacity="0.2" />
           </g>
         )}

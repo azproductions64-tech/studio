@@ -26,8 +26,8 @@ export function CurtainScene() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  const curtainLeftTransform = `translateX(calc(-${scrollProgress * 120}% - 100px))`
-  const curtainRightTransform = `translateX(calc(${scrollProgress * 120}% + 100px))`
+  const curtainLeftTransform = `translateX(calc(-${scrollProgress * 120}% - 50px))`
+  const curtainRightTransform = `translateX(calc(${scrollProgress * 120}% + 50px))`
   
   const overlayOpacity = 1 - scrollProgress * 3
   const showGreeting = scrollProgress > 0.98
@@ -43,7 +43,7 @@ export function CurtainScene() {
           style={{ opacity: Math.max(0, overlayOpacity) }}
         >
           <div className="flex flex-col items-center gap-12">
-             <div className="relative animate-moon">
+             <div className="relative animate-moon" style={{ transform: 'rotate(45deg)' }}>
                 {/* Custom Realistic Crescent Moon SVG */}
                 <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[0_0_20px_rgba(255,255,200,0.4)]">
                   <defs>
@@ -76,7 +76,7 @@ export function CurtainScene() {
 
         {/* Left Curtain */}
         <div 
-          className="absolute top-0 left-0 w-1/2 h-full bg-primary curtain-left shadow-[20px_0_50px_rgba(0,0,0,0.8)] transition-transform duration-75 ease-out border-r border-accent/10"
+          className="absolute top-0 left-0 w-1/2 h-full bg-primary curtain-left shadow-[20px_0_50px_rgba(0,0,0,0.8)] transition-transform duration-75 ease-out border-r border-accent/10 pointer-events-auto"
           style={{ transform: curtainLeftTransform }}
         >
           <div 
@@ -89,11 +89,16 @@ export function CurtainScene() {
             }}
           />
           <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent opacity-80" />
+          
+          {/* Lanterns on Left Curtain */}
+          <div className="absolute left-[20%] top-[15%]"><RealisticLantern size={120} delay="0s" /></div>
+          <div className="absolute left-[50%] top-[40%]"><RealisticLantern size={80} delay="1s" /></div>
+          <div className="absolute left-[30%] bottom-[15%]"><RealisticLantern size={150} delay="2s" /></div>
         </div>
 
         {/* Right Curtain */}
         <div 
-          className="absolute top-0 right-0 w-1/2 h-full bg-primary curtain-right shadow-[-20px_0_50px_rgba(0,0,0,0.8)] transition-transform duration-75 ease-out border-l border-accent/10"
+          className="absolute top-0 right-0 w-1/2 h-full bg-primary curtain-right shadow-[-20px_0_50px_rgba(0,0,0,0.8)] transition-transform duration-75 ease-out border-l border-accent/10 pointer-events-auto"
           style={{ transform: curtainRightTransform }}
         >
           <div 
@@ -106,25 +111,17 @@ export function CurtainScene() {
             }}
           />
           <div className="absolute inset-0 bg-gradient-to-l from-black/60 via-transparent to-transparent opacity-80" />
+
+          {/* Lanterns on Right Curtain */}
+          <div className="absolute right-[25%] top-[20%]"><RealisticLantern size={100} delay="0.5s" /></div>
+          <div className="absolute right-[10%] top-[40%]"><RealisticLantern size={70} delay="1.5s" /></div>
+          <div className="absolute right-[40%] top-[60%]"><RealisticLantern size={130} delay="2.5s" /></div>
+          <div className="absolute right-[15%] bottom-[10%]"><RealisticLantern size={90} delay="3s" /></div>
         </div>
       </div>
 
       {/* Main Greeting */}
       <section className="sticky top-0 h-svh w-full flex flex-col items-center justify-center overflow-hidden">
-        {/* Lanterns Layer */}
-        <div className="absolute inset-0 pointer-events-none z-0">
-          {/* Left Side Lanterns (3) */}
-          <div className="absolute left-[10%] top-[15%] pointer-events-auto"><RealisticLantern size={120} delay="0s" /></div>
-          <div className="absolute left-[5%] top-[50%] pointer-events-auto"><RealisticLantern size={80} delay="1s" /></div>
-          <div className="absolute left-[15%] bottom-[15%] pointer-events-auto"><RealisticLantern size={150} delay="2s" /></div>
-
-          {/* Right Side Lanterns (4) */}
-          <div className="absolute right-[10%] top-[20%] pointer-events-auto"><RealisticLantern size={100} delay="0.5s" /></div>
-          <div className="absolute right-[5%] top-[40%] pointer-events-auto"><RealisticLantern size={70} delay="1.5s" /></div>
-          <div className="absolute right-[18%] top-[60%] pointer-events-auto"><RealisticLantern size={130} delay="2.5s" /></div>
-          <div className="absolute right-[8%] bottom-[10%] pointer-events-auto"><RealisticLantern size={90} delay="3s" /></div>
-        </div>
-
         <div className="absolute inset-0 opacity-10 pointer-events-none">
           <div className="absolute top-1/4 left-1/4 text-accent animate-float"><Sparkles className="w-12 h-12" /></div>
           <div className="absolute bottom-1/4 right-1/4 text-accent animate-float" style={{ animationDelay: '2s' }}><Sparkles className="w-10 h-10" /></div>
