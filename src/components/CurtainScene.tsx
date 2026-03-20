@@ -73,7 +73,7 @@ export function CurtainScene() {
              {/* Date at the bottom part of the flared gap */}
              <div className="text-center mb-10">
                 <p className="text-accent/30 font-serif italic text-sm tracking-[0.5em] mb-4 uppercase">Coming Together</p>
-                <h2 className="text-3xl md:text-5xl font-serif text-accent tracking-widest drop-shadow-2xl">
+                <h2 className="text-2xl font-serif text-accent tracking-widest drop-shadow-2xl">
                   21 . 03 . 2026
                 </h2>
              </div>
