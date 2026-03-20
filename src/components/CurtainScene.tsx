@@ -14,40 +14,37 @@ export function CurtainScene() {
       const scrollY = window.scrollY
       const viewportHeight = window.innerHeight
       // Large scroll area to accommodate distinct phases
-      const totalScrollHeight = viewportHeight * 5 
+      const totalScrollHeight = viewportHeight * 6 
       const progress = Math.min(scrollY / totalScrollHeight, 1)
       setScrollProgress(progress)
     }
 
     window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
+    return () => handleScroll()
   }, [])
 
   // Phase 1: 0 to 0.2 scroll - Lanterns go up
   const lanternPhaseProgress = Math.min(scrollProgress / 0.2, 1)
   const lanternY = lanternPhaseProgress * -1200
 
-  // Phase 2: 0.2 to 0.5 scroll - Curtains open
+  // Phase 2: 0.2 to 0.5 scroll - Curtains open & Date fades
   const curtainPhaseProgress = scrollProgress < 0.2 ? 0 : Math.min((scrollProgress - 0.2) / 0.3, 1)
+  const dateOpacity = Math.max(1 - curtainPhaseProgress * 2, 0)
   
   // Curtain transforms with flare (A-shape)
   const curtainLeftTransform = `translateX(calc(-${curtainPhaseProgress * 120}% - 25px))`
   const curtainRightTransform = `translateX(calc(${curtainPhaseProgress * 120}% + 25px))`
-  
-  // Date visibility: Visible only during Phase 1 and 2, fades out as curtains open
-  // It should be fully gone by the time curtains are fully open (at scroll 0.5)
-  const dateOpacity = Math.max(1 - curtainPhaseProgress * 1.5, 0)
 
-  // Phase 3 & 4: Moon Lift
-  // Starts lifting when curtains are fully open (0.5) and reaches peak at the end (1.0)
-  const moonLiftProgress = scrollProgress < 0.5 ? 0 : (scrollProgress - 0.5) / 0.5
+  // Phase 3: 0.5 to 0.8 - Moon Lift
+  // Lifts 300px to clear space for the text
+  const moonLiftProgress = scrollProgress < 0.5 ? 0 : Math.min((scrollProgress - 0.5) / 0.3, 1)
   const moonTransform = `translateY(${moonLiftProgress * -300}px) rotate(-30deg)`
 
-  // Phase 3: 0.5 to 0.8 - Headline appears alone
-  const showEidMubarak = scrollProgress > 0.5
+  // Phase 4: 0.8 to 0.95 - Headline appears AFTER moon is lifted
+  const showEidMubarak = scrollProgress > 0.8
   
-  // Phase 4: 0.8 to 1.0 - Punchline appears
-  const showPunchline = scrollProgress > 0.8
+  // Phase 5: 0.95 to 1.0 - Punchline appears at the very end
+  const showPunchline = scrollProgress > 0.95
 
   return (
     <div ref={containerRef} className="relative w-full h-[800vh] bg-background">
@@ -132,7 +129,7 @@ export function CurtainScene() {
       {/* Foreground Greeting Layer (Text) */}
       <section className="fixed inset-0 z-30 flex flex-col items-center justify-center pointer-events-none">
         <div className="text-center px-4 max-w-5xl">
-          {/* Headline Phase - Appears first after curtains open */}
+          {/* Headline Phase - Appears only after moon lifts */}
           <h1 className={cn(
             "text-7xl md:text-[10rem] font-headline text-accent animate-glow leading-none tracking-tighter transition-all duration-1000 ease-out transform",
             showEidMubarak ? "opacity-100 translate-y-0" : "opacity-0 translate-y-20"
