@@ -11,7 +11,8 @@ export default {
     extend: {
       fontFamily: {
         body: ['Inter', 'sans-serif'],
-        headline: ['Inter', 'sans-serif'],
+        headline: ['Playfair Display', 'serif'],
+        serif: ['Literata', 'serif'],
         code: ['monospace'],
       },
       colors: {
@@ -88,10 +89,20 @@ export default {
             height: '0',
           },
         },
+        'float': {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-10px)' },
+        },
+        'glow': {
+          '0%, 100%': { textShadow: '0 0 10px rgba(250, 230, 66, 0.5), 0 0 20px rgba(250, 230, 66, 0.3)' },
+          '50%': { textShadow: '0 0 20px rgba(250, 230, 66, 0.8), 0 0 40px rgba(250, 230, 66, 0.5)' },
+        }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'float': 'float 4s ease-in-out infinite',
+        'glow': 'glow 3s ease-in-out infinite',
       },
     },
   },

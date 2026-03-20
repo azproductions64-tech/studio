@@ -1,3 +1,9 @@
+import { CurtainScene } from '@/components/CurtainScene';
+
 export default function Home() {
-  return <></>;
+  return (
+    <main className="min-h-screen">
+      <CurtainScene />
+    </main>
+  );
 }
