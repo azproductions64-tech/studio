@@ -30,7 +30,7 @@ export function CurtainScene() {
   // Phase 2: 0.4 to 1.0 scroll - Curtains open
   const curtainPhaseProgress = scrollProgress < 0.4 ? 0 : (scrollProgress - 0.4) / 0.6
   
-  // Adjusted for 50px gap + wider A-shape bottom reveal
+  // Adjusted for 50px gap + flare
   const curtainLeftTransform = `translateX(calc(-${curtainPhaseProgress * 120}% - 25px))`
   const curtainRightTransform = `translateX(calc(${curtainPhaseProgress * 120}% + 25px))`
   
@@ -80,16 +80,17 @@ export function CurtainScene() {
           style={{ transform: curtainLeftTransform }}
         >
           {/* Wave Creases */}
-          <div className="absolute inset-0 curtain-creases opacity-60" />
+          <div className="absolute inset-0 curtain-creases opacity-80" />
           
+          {/* Inner Slanted Border (Properly Wrapped) */}
           <div 
-            className="absolute top-0 right-0 w-12 h-full bg-accent/80"
+            className="absolute top-0 right-0 w-12 h-full bg-accent/80 z-10"
             style={{ clipPath: 'polygon(80% 0%, 100% 0%, 100% 100%, 0% 100%)' }}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent opacity-80" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-transparent opacity-80" />
           
           {/* Lanterns move up based on Phase 1 */}
-          <div style={{ transform: `translateY(${lanternY}px)`, transition: 'transform 0.1s ease-out' }}>
+          <div className="z-20 relative h-full w-full" style={{ transform: `translateY(${lanternY}px)`, transition: 'transform 0.1s ease-out' }}>
             <div className="absolute left-[15%] top-0"><RealisticLantern size={120} /></div>
             <div className="absolute left-[45%] top-0"><RealisticLantern size={80} /></div>
             <div className="absolute left-[30%] top-0"><RealisticLantern size={150} topOffset={200} /></div>
@@ -102,16 +103,17 @@ export function CurtainScene() {
           style={{ transform: curtainRightTransform }}
         >
           {/* Wave Creases */}
-          <div className="absolute inset-0 curtain-creases opacity-60" />
+          <div className="absolute inset-0 curtain-creases opacity-80" />
 
+          {/* Inner Slanted Border (Properly Wrapped) */}
           <div 
-            className="absolute top-0 left-0 w-12 h-full bg-accent/80"
+            className="absolute top-0 left-0 w-12 h-full bg-accent/80 z-10"
             style={{ clipPath: 'polygon(0% 0%, 20% 0%, 100% 100%, 0% 100%)' }}
           />
-          <div className="absolute inset-0 bg-gradient-to-l from-black/60 via-transparent to-transparent opacity-80" />
+          <div className="absolute inset-0 bg-gradient-to-l from-black/40 via-transparent to-transparent opacity-80" />
 
           {/* Lanterns move up based on Phase 1 */}
-          <div style={{ transform: `translateY(${lanternY}px)`, transition: 'transform 0.1s ease-out' }}>
+          <div className="z-20 relative h-full w-full" style={{ transform: `translateY(${lanternY}px)`, transition: 'transform 0.1s ease-out' }}>
             <div className="absolute right-[10%] top-0"><RealisticLantern size={100} /></div>
             <div className="absolute right-[25%] top-0"><RealisticLantern size={70} topOffset={150} /></div>
             <div className="absolute right-[40%] top-0"><RealisticLantern size={130} topOffset={300} /></div>
