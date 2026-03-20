@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useRef } from 'react'
 import { FringeGenerator } from './FringeGenerator'
-import { Sparkles, MousePointer2 } from 'lucide-react'
+import { Sparkles, Moon } from 'lucide-react'
 
 export function CurtainScene() {
   const [scrollProgress, setScrollProgress] = useState(0)
@@ -24,59 +24,66 @@ export function CurtainScene() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
+  // Start with a small gap (2%) and expand
   const curtainLeftTransform = `translateX(-${scrollProgress * 105}%)`
   const curtainRightTransform = `translateX(${scrollProgress * 105}%)`
-  const dateOpacity = 1 - scrollProgress * 3
+  const overlayOpacity = 1 - scrollProgress * 2.5
 
   return (
     <div ref={containerRef} className="relative w-full h-[250vh] bg-background">
       {/* Curtain Layer - Fixed until reveal completes */}
       <div className="fixed inset-0 z-40 pointer-events-none overflow-hidden">
+        
+        {/* The Moon revealed in the gap */}
+        <div 
+          className="absolute inset-0 flex items-center justify-center transition-opacity duration-300"
+          style={{ opacity: Math.max(0, overlayOpacity) }}
+        >
+          <div className="relative flex flex-col items-center">
+             <Moon className="w-24 h-24 text-accent fill-accent animate-moon mb-4" />
+             <div className="text-center mt-32">
+                <p className="text-accent/60 font-serif italic text-lg tracking-[0.4em] mb-2 uppercase">The Dawn Of</p>
+                <h2 className="text-4xl md:text-7xl font-serif text-accent tracking-tighter drop-shadow-lg">
+                  21 - 03 - 2026
+                </h2>
+             </div>
+          </div>
+        </div>
+
         {/* Left Curtain */}
         <div 
-          className="absolute top-0 left-0 w-1/2 h-full bg-primary curtain-left shadow-[10px_0_30px_rgba(0,0,0,0.5)] transition-transform duration-75 ease-out"
+          className="absolute top-0 left-0 w-[51%] h-full bg-primary curtain-left shadow-[15px_0_40px_rgba(0,0,0,0.6)] transition-transform duration-75 ease-out border-r border-accent/20"
           style={{ transform: curtainLeftTransform }}
         >
           {/* Inner Edge Gold Accents */}
           <div 
-            className="absolute top-0 right-0 w-4 h-full bg-accent opacity-80"
+            className="absolute top-0 right-0 w-6 h-full bg-accent/90"
             style={{ 
               backgroundImage: customFringe ? `url(${customFringe})` : undefined,
               backgroundSize: 'cover',
-              backgroundPosition: 'center right'
+              backgroundPosition: 'center right',
+              clipPath: 'polygon(70% 0%, 100% 0%, 100% 100%, 0% 100%)'
             }}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/20 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-transparent" />
         </div>
 
         {/* Right Curtain */}
         <div 
-          className="absolute top-0 right-0 w-1/2 h-full bg-primary curtain-right shadow-[-10px_0_30px_rgba(0,0,0,0.5)] transition-transform duration-75 ease-out"
+          className="absolute top-0 right-0 w-[51%] h-full bg-primary curtain-right shadow-[-15px_0_40px_rgba(0,0,0,0.6)] transition-transform duration-75 ease-out border-l border-accent/20"
           style={{ transform: curtainRightTransform }}
         >
           {/* Inner Edge Gold Accents */}
           <div 
-            className="absolute top-0 left-0 w-4 h-full bg-accent opacity-80"
+            className="absolute top-0 left-0 w-6 h-full bg-accent/90"
             style={{ 
               backgroundImage: customFringe ? `url(${customFringe})` : undefined,
               backgroundSize: 'cover',
-              backgroundPosition: 'center left'
+              backgroundPosition: 'center left',
+              clipPath: 'polygon(0% 0%, 30% 0%, 100% 100%, 0% 100%)'
             }}
           />
-          <div className="absolute inset-0 bg-gradient-to-l from-black/20 to-transparent" />
-        </div>
-
-        {/* Center Date */}
-        <div 
-          className="absolute inset-0 flex items-center justify-center pointer-events-none"
-          style={{ opacity: Math.max(0, dateOpacity) }}
-        >
-          <div className="text-center">
-            <p className="text-accent/60 font-serif italic text-lg tracking-[0.4em] mb-2 uppercase">The Dawn Of</p>
-            <h2 className="text-4xl md:text-7xl font-serif text-accent tracking-tighter drop-shadow-lg">
-              21 - 03 - 2026
-            </h2>
-          </div>
+          <div className="absolute inset-0 bg-gradient-to-l from-black/40 via-transparent to-transparent" />
         </div>
       </div>
 
