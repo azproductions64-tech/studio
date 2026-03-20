@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { cn } from '@/lib/utils'
-import { Heart, Trophy, RefreshCcw, Coins } from 'lucide-react'
+import { Heart, Trophy, RefreshCcw, Coins, Play, Pause, Gamepad2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 // Game Constants
 const LANES = [-1, 0, 1] // Left, Middle, Right
@@ -17,27 +18,41 @@ interface GameItem {
   z: number // 0 (horizon) to 100 (player)
 }
 
+type GameStatus = 'idle' | 'playing' | 'paused' | 'gameover'
+
 export function EidiRunner() {
   const [lane, setLane] = useState(0)
   const [items, setItems] = useState<GameItem[]>([])
   const [score, setScore] = useState(0)
-  const [isGameOver, setIsGameOver] = useState(false)
-  const [gameActive, setGameActive] = useState(false)
+  const [status, setStatus] = useState<GameStatus>('idle')
   const gameLoopRef = useRef<number>(null)
   const lastSpawnRef = useRef<number>(0)
 
   const startGame = () => {
     setScore(0)
     setItems([])
-    setIsGameOver(false)
-    setGameActive(true)
+    setStatus('playing')
     setLane(0)
+    lastSpawnRef.current = performance.now()
+  }
+
+  const togglePause = () => {
+    if (status === 'playing') setStatus('paused')
+    else if (status === 'paused') setStatus('playing')
+  }
+
+  const resetGame = () => {
+    setStatus('idle')
+    setScore(0)
+    setItems([])
   }
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
+    if (status !== 'playing') return
     if (e.key === 'ArrowLeft') setLane(prev => Math.max(-1, prev - 1))
     if (e.key === 'ArrowRight') setLane(prev => Math.min(1, prev + 1))
-  }, [])
+    if (e.key.toLowerCase() === 'p') togglePause()
+  }, [status])
 
   useEffect(() => {
     window.addEventListener('keydown', handleKeyDown)
@@ -45,7 +60,7 @@ export function EidiRunner() {
   }, [handleKeyDown])
 
   const gameLoop = useCallback((timestamp: number) => {
-    if (!gameActive || isGameOver) return
+    if (status !== 'playing') return
 
     // Spawn items
     if (timestamp - lastSpawnRef.current > SPAWN_INTERVAL) {
@@ -65,53 +80,82 @@ export function EidiRunner() {
       
       // Filter out passed items and check collisions
       return updated.filter(item => {
-        // Collision detection (roughly when z is between 85 and 95)
         if (item.z > 85 && item.z < 95 && item.lane === lane) {
           if (item.type === 'eidi') {
             setScore(s => s + 10)
-            return false // Remove collected item
+            return false 
           } else {
-            setIsGameOver(true)
-            setGameActive(false)
+            setStatus('gameover')
             return true
           }
         }
-        return item.z < 110 // Keep items until they pass the player
+        return item.z < 110
       })
     })
 
     gameLoopRef.current = requestAnimationFrame(gameLoop)
-  }, [gameActive, isGameOver, lane])
+  }, [status, lane])
 
   useEffect(() => {
-    if (gameActive) {
+    if (status === 'playing') {
       gameLoopRef.current = requestAnimationFrame(gameLoop)
     }
     return () => {
       if (gameLoopRef.current) cancelAnimationFrame(gameLoopRef.current)
     }
-  }, [gameActive, gameLoop])
+  }, [status, gameLoop])
 
   return (
-    <div className="relative w-full h-[600px] bg-secondary/20 rounded-3xl overflow-hidden border border-accent/20 backdrop-blur-sm group select-none">
+    <div className="relative w-full h-[650px] bg-secondary/10 rounded-[2rem] overflow-hidden border border-accent/20 backdrop-blur-md shadow-2xl flex flex-col">
+      {/* Game Header / Branding */}
+      <div className="absolute top-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-6 px-8 py-3 bg-background/40 backdrop-blur-xl rounded-full border border-accent/10 shadow-lg">
+        <div className="flex items-center gap-2">
+          <Trophy className="w-5 h-5 text-accent" />
+          <span className="font-headline text-2xl text-accent tabular-nums">Score: {score}</span>
+        </div>
+        
+        {status === 'playing' || status === 'paused' ? (
+          <div className="flex items-center gap-2 border-l border-accent/20 pl-6">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="h-8 w-8 hover:bg-accent/20 text-accent"
+              onClick={togglePause}
+            >
+              {status === 'paused' ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="h-8 w-8 hover:bg-destructive/20 text-destructive"
+              onClick={resetGame}
+            >
+              <RefreshCcw className="h-4 w-4" />
+            </Button>
+          </div>
+        ) : null}
+      </div>
+
       {/* 3D Track Environment */}
-      <div className="absolute inset-0 perspective-[1000px] flex justify-center items-end pb-20">
+      <div className="relative flex-1 perspective-[1000px] flex justify-center items-end pb-32">
         <div 
-          className="relative w-[600px] h-[800px] origin-bottom transform rotateX(60deg) bg-gradient-to-t from-primary/40 to-transparent"
+          className="relative w-[600px] h-[800px] origin-bottom transform rotateX(60deg) bg-gradient-to-t from-primary/30 to-transparent"
           style={{ transform: 'rotateX(45deg)' }}
         >
           {/* Lane Dividers */}
           <div className="absolute inset-0 flex justify-between px-[33%] pointer-events-none">
-            <div className="w-1 h-full bg-accent/10 dashed" />
-            <div className="w-1 h-full bg-accent/10 dashed" />
+            <div className="w-1 h-full bg-accent/5 dashed" />
+            <div className="w-1 h-full bg-accent/5 dashed" />
           </div>
 
           {/* Interactive Lane Clickers */}
-          <div className="absolute inset-0 flex z-50">
-            <div className="flex-1 cursor-pointer" onClick={() => setLane(-1)} />
-            <div className="flex-1 cursor-pointer" onClick={() => setLane(0)} />
-            <div className="flex-1 cursor-pointer" onClick={() => setLane(1)} />
-          </div>
+          {status === 'playing' && (
+            <div className="absolute inset-0 flex z-50">
+              <div className="flex-1 cursor-pointer" onClick={() => setLane(-1)} />
+              <div className="flex-1 cursor-pointer" onClick={() => setLane(0)} />
+              <div className="flex-1 cursor-pointer" onClick={() => setLane(1)} />
+            </div>
+          )}
 
           {/* Render Items */}
           {items.map(item => (
@@ -140,64 +184,117 @@ export function EidiRunner() {
         </div>
       </div>
 
-      {/* Player Character (3D-ish CSS) */}
+      {/* Player Character */}
       <div 
-        className="absolute bottom-16 left-1/2 transition-all duration-300 ease-out z-40"
+        className="absolute bottom-24 left-1/2 transition-all duration-300 ease-out z-40"
         style={{ 
           transform: `translateX(calc(-50% + ${lane * 100}px))`,
+          opacity: status === 'idle' ? 0 : 1
         }}
       >
         <div className={cn(
           "relative w-16 h-24 transition-transform duration-300",
           lane !== 0 && (lane > 0 ? "rotate-12" : "-rotate-12")
         )}>
-          {/* 3D Character Head */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-10 h-10 bg-[#FFDAB9] rounded-full shadow-lg border-2 border-black/5" />
-          {/* Body */}
           <div className="absolute top-8 left-1/2 -translate-x-1/2 w-12 h-14 bg-accent rounded-b-xl shadow-xl border-x-2 border-accent-foreground/10" />
-          {/* Legs */}
           <div className="absolute top-20 left-1/4 w-4 h-6 bg-primary rounded-b-md animate-pulse" />
           <div className="absolute top-20 right-1/4 w-4 h-6 bg-primary rounded-b-md animate-pulse delay-75" />
-          
-          {/* Shadow */}
           <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-12 h-4 bg-black/30 rounded-full blur-md" />
         </div>
       </div>
 
-      {/* HUD */}
-      <div className="absolute top-6 left-6 z-50 flex items-center gap-4 bg-background/60 backdrop-blur-md px-4 py-2 rounded-full border border-accent/20 shadow-xl">
-        <Trophy className="w-5 h-5 text-accent animate-pulse" />
-        <span className="font-headline text-2xl text-accent tabular-nums">Score: {score}</span>
-      </div>
+      {/* Overlays */}
+      <AnimatePresence>
+        {status === 'idle' && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 z-[60] flex items-center justify-center bg-background/90 backdrop-blur-2xl"
+          >
+            <div className="text-center p-12 max-w-lg space-y-8">
+              <div className="space-y-4">
+                <div className="inline-flex items-center gap-3 px-4 py-1.5 bg-accent/10 border border-accent/20 rounded-full text-accent text-xs font-bold uppercase tracking-widest">
+                  <Gamepad2 className="w-4 h-4" />
+                  Mini Game
+                </div>
+                <h3 className="text-6xl font-headline text-accent">Eidi Run</h3>
+                <p className="text-muted-foreground text-lg leading-relaxed italic">
+                  Run through the festive streets, collect as many Eidi envelopes as you can, and dodge the barriers! 
+                </p>
+              </div>
+              
+              <button 
+                onClick={startGame}
+                className="group relative inline-flex items-center gap-4 px-12 py-5 bg-black text-white rounded-full font-bold text-xl hover:scale-105 transition-all shadow-2xl active:scale-95"
+              >
+                <Play className="w-6 h-6 fill-white" />
+                START GAME
+              </button>
+              
+              <div className="pt-4 flex flex-col items-center gap-2">
+                <p className="text-[10px] text-accent/40 uppercase tracking-[0.4em] font-bold">Controls</p>
+                <div className="flex gap-4 text-xs text-muted-foreground/60">
+                  <span className="flex items-center gap-1"><kbd className="bg-secondary px-2 py-1 rounded">←</kbd> <kbd className="bg-secondary px-2 py-1 rounded">→</kbd> Move</span>
+                  <span className="flex items-center gap-1"><kbd className="bg-secondary px-2 py-1 rounded">P</kbd> Pause</span>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
 
-      {/* Start/Game Over Overlays */}
-      {!gameActive && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-xl transition-all">
-          <div className="text-center p-8 max-w-sm">
-            {isGameOver ? (
-              <>
-                <h3 className="text-4xl font-headline text-accent mb-2">Game Over!</h3>
-                <p className="text-muted-foreground mb-6">You collected <span className="text-accent font-bold">{score}</span> Eidi!</p>
-              </>
-            ) : (
-              <>
-                <h3 className="text-4xl font-headline text-accent mb-2">Eidi Dash</h3>
-                <p className="text-muted-foreground mb-6 italic">Collect envelopes, dodge obstacles to gather your Eid treats!</p>
-              </>
-            )}
-            
-            <button 
-              onClick={startGame}
-              className="group relative inline-flex items-center gap-3 px-8 py-4 bg-accent text-accent-foreground rounded-full font-bold text-lg hover:scale-105 transition-transform shadow-2xl"
-            >
-              {isGameOver ? <RefreshCcw className="w-5 h-5 group-hover:rotate-180 transition-transform duration-500" /> : <Coins className="w-5 h-5" />}
-              {isGameOver ? 'Try Again' : 'Collect Eidi'}
-            </button>
-            
-            <p className="mt-6 text-[10px] text-muted-foreground uppercase tracking-[0.3em]">Use Arrow Keys to Move</p>
-          </div>
-        </div>
-      )}
+        {status === 'paused' && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 z-[60] flex items-center justify-center bg-background/60 backdrop-blur-md"
+          >
+            <div className="text-center space-y-6">
+              <h4 className="text-4xl font-headline text-accent">Game Paused</h4>
+              <div className="flex gap-4">
+                <Button onClick={togglePause} className="bg-accent text-accent-foreground px-8 py-6 rounded-full font-bold text-lg">
+                  Resume
+                </Button>
+                <Button onClick={resetGame} variant="outline" className="border-accent/30 px-8 py-6 rounded-full font-bold text-lg">
+                  Quit
+                </Button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {status === 'gameover' && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 z-[60] flex items-center justify-center bg-destructive/10 backdrop-blur-xl"
+          >
+            <div className="text-center p-12 bg-background/80 rounded-[3rem] border border-destructive/20 shadow-2xl space-y-8">
+              <div className="space-y-2">
+                <h3 className="text-5xl font-headline text-destructive">Bummer!</h3>
+                <p className="text-muted-foreground text-xl">You gathered a total of</p>
+                <div className="text-6xl font-headline text-accent py-4">{score} Eidi</div>
+              </div>
+              
+              <div className="flex flex-col gap-4">
+                <button 
+                  onClick={startGame}
+                  className="group relative inline-flex items-center justify-center gap-3 px-10 py-5 bg-black text-white rounded-full font-bold text-lg hover:scale-105 transition-all shadow-xl"
+                >
+                  <RefreshCcw className="w-5 h-5 group-hover:rotate-180 transition-transform duration-500" />
+                  TRY AGAIN
+                </button>
+                <Button variant="ghost" onClick={resetGame} className="text-muted-foreground hover:text-accent">
+                  Back to Menu
+                </Button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
