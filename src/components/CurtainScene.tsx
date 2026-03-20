@@ -1,83 +1,39 @@
 "use client"
 
-import React, { useEffect, useState, useRef } from 'react'
+import React from 'react'
 import { RealisticLantern } from './RealisticLantern'
-import { EidiRunner } from './EidiRunner'
 import { cn } from '@/lib/utils'
 
-export function CurtainScene() {
-  const [scrollProgress, setScrollProgress] = useState(0)
-  const containerRef = useRef<HTMLDivElement>(null)
+interface CurtainSceneProps {
+  scrollProgress: number
+}
 
-  useEffect(() => {
-    const handleScroll = () => {
-      if (!containerRef.current) return
-      const scrollY = window.scrollY
-      const viewportHeight = window.innerHeight
-      // Large scroll area to accommodate distinct phases
-      const totalScrollHeight = viewportHeight * 10 
-      const progress = Math.min(scrollY / (totalScrollHeight - viewportHeight), 1)
-      setScrollProgress(progress)
-    }
-
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => handleScroll()
-  }, [])
-
+export function CurtainScene({ scrollProgress }: CurtainSceneProps) {
   // Phase 1: 0 to 0.15 scroll - Lanterns go up
   const lanternPhaseProgress = Math.min(scrollProgress / 0.15, 1)
   const lanternY = lanternPhaseProgress * -1200
 
   // Phase 2: 0.15 to 0.4 scroll - Curtains open & Date fades
   const curtainPhaseProgress = scrollProgress < 0.15 ? 0 : Math.min((scrollProgress - 0.15) / 0.25, 1)
-  const dateOpacity = Math.max(1 - curtainPhaseProgress * 2, 0)
+  const dateOpacity = Math.max(1 - curtainPhaseProgress * 3, 0) // Fade out faster
   
   // Curtain transforms with flare (A-shape)
   const curtainLeftTransform = `translateX(calc(-${curtainPhaseProgress * 120}% - 25px))`
   const curtainRightTransform = `translateX(calc(${curtainPhaseProgress * 120}% + 25px))`
 
-  // Phase 3: 0.4 to 0.65 - Moon Lift
-  const moonLiftProgress = scrollProgress < 0.4 ? 0 : Math.min((scrollProgress - 0.4) / 0.25, 1)
-  const moonTransform = `translateY(${moonLiftProgress * -300}px) rotate(-30deg)`
-
-  // Phase 4: 0.65 to 0.8 - Headline appears AFTER moon is lifted
+  // Phase 4: 0.65 to 0.8 - Headline appears AFTER moon is lifted (Moon lift is 0.4 to 0.65)
   const headlineProgress = scrollProgress < 0.65 ? 0 : Math.min((scrollProgress - 0.65) / 0.15, 1)
   const showEidMubarak = headlineProgress > 0.5
   
-  // Phase 5: 0.8 to 0.9 - Punchline appears
-  const punchlineProgress = scrollProgress < 0.8 ? 0 : Math.min((scrollProgress - 0.8) / 0.1, 1)
+  // Phase 5: 0.8 to 1.0 - Punchline appears
+  const punchlineProgress = scrollProgress < 0.8 ? 0 : Math.min((scrollProgress - 0.8) / 0.2, 1)
   const showPunchline = punchlineProgress > 0.5
 
-  // Phase 6: 0.9 to 1.0 - Game Section appears
-  const showGame = scrollProgress > 0.9
+  // Hide the entire reveal overlay when we reach the game section (scrollProgress > 1.0)
+  const revealOpacity = scrollProgress > 1.0 ? Math.max(0, 1 - (scrollProgress - 1.0) * 5) : 1
 
   return (
-    <div ref={containerRef} className="relative w-full h-[1000vh] bg-background">
-      {/* Background Layer (Moon) - Always visible and persistent */}
-      <div className="fixed inset-0 z-10 pointer-events-none overflow-hidden flex flex-col items-center justify-center">
-        <div className="flex flex-col items-center justify-center h-full">
-             <div 
-               className="relative animate-moon mt-[100px] transition-transform duration-75 ease-out" 
-               style={{ transform: moonTransform }}
-             >
-                <svg width="120" height="120" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[0_0_20px_rgba(255,255,200,0.4)]">
-                  <defs>
-                    <radialGradient id="moonGradient" cx="50%" cy="50%" r="50%" fx="30%" fy="30%">
-                      <stop offset="0%" stopColor="#FFFDE7" />
-                      <stop offset="70%" stopColor="#FFF9C4" />
-                      <stop offset="100%" stopColor="#FFF59D" />
-                    </radialGradient>
-                  </defs>
-                  <path 
-                    d="M75 15C55 15 35 35 35 55C35 75 55 95 75 95C60 95 20 85 20 55C20 25 60 15 75 15Z" 
-                    fill="url(#moonGradient)" 
-                  />
-                </svg>
-                <div className="absolute inset-0 blur-3xl bg-accent/10 rounded-full scale-[2.5]" />
-             </div>
-          </div>
-      </div>
-
+    <div className="relative w-full h-[1000vh]" style={{ opacity: revealOpacity }}>
       {/* Date Reveal Layer - Linked to curtain state */}
       <div className="fixed inset-0 z-15 pointer-events-none flex items-center justify-center">
         <div 
@@ -143,14 +99,6 @@ export function CurtainScene() {
           )}>
             Wishing you a season of light, a home filled with laughter, and a heart brimming with peace.
           </p>
-        </div>
-
-        {/* Game Reveal Section */}
-        <div className={cn(
-          "absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-4xl p-8 transition-all duration-1000 ease-out pointer-events-auto",
-          showGame ? "translate-y-0 opacity-100" : "translate-y-[100%] opacity-0"
-        )}>
-          <EidiRunner />
         </div>
 
         {/* Scroll Prompt */}
