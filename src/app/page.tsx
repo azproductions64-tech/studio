@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useEffect, useState } from 'react'
@@ -12,8 +13,7 @@ export default function Home() {
     const handleScroll = () => {
       const scrollY = window.scrollY
       const viewportHeight = window.innerHeight
-      // 1000vh is for the CurtainScene reveal
-      // The GameSection follows after
+      // 1000vh is the height of the CurtainScene reveal
       const revealHeight = viewportHeight * 10 
       const progress = scrollY / revealHeight
       setScrollProgress(progress)
@@ -25,15 +25,17 @@ export default function Home() {
   }, [])
 
   return (
-    <main className="min-h-screen">
+    <main className="relative min-h-screen bg-black">
       {/* Persistent Moon stays fixed in the background across all sections */}
       <PersistentMoon scrollProgress={scrollProgress} />
       
-      {/* The Scroll-Reveal Curtain Experience */}
+      {/* The Scroll-Reveal Curtain Experience (1000vh height) */}
       <CurtainScene scrollProgress={scrollProgress} />
 
-      {/* The Game Section (Completely separate, full screen) */}
-      <GameSection />
+      {/* The Game Section (Appears after the reveal is complete) */}
+      <div className="relative z-40 bg-background border-t border-accent/10">
+        <GameSection />
+      </div>
     </main>
   )
 }

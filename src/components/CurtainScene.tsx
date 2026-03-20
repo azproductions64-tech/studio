@@ -1,3 +1,4 @@
+
 "use client"
 
 import React from 'react'
@@ -21,7 +22,7 @@ export function CurtainScene({ scrollProgress }: CurtainSceneProps) {
   const curtainLeftTransform = `translateX(calc(-${curtainPhaseProgress * 120}% - 25px))`
   const curtainRightTransform = `translateX(calc(${curtainPhaseProgress * 120}% + 25px))`
 
-  // Phase 4: 0.65 to 0.8 - Headline appears AFTER moon is lifted (Moon lift is 0.4 to 0.65)
+  // Phase 4: 0.65 to 0.8 - Headline appears
   const headlineProgress = scrollProgress < 0.65 ? 0 : Math.min((scrollProgress - 0.65) / 0.15, 1)
   const showEidMubarak = headlineProgress > 0.5
   
@@ -29,12 +30,22 @@ export function CurtainScene({ scrollProgress }: CurtainSceneProps) {
   const punchlineProgress = scrollProgress < 0.8 ? 0 : Math.min((scrollProgress - 0.8) / 0.2, 1)
   const showPunchline = punchlineProgress > 0.5
 
-  // Hide the entire reveal overlay when we reach the game section (scrollProgress > 1.0)
-  const revealOpacity = scrollProgress > 1.0 ? Math.max(0, 1 - (scrollProgress - 1.0) * 5) : 1
+  // Hide the entire reveal overlay when we reach the game section (scrollProgress >= 1.0)
+  // Using visibility and pointer-events to prevent overlap and interaction issues
+  const isFinished = scrollProgress >= 1.0
+  const revealOpacity = isFinished ? 0 : 1
 
   return (
-    <div className="relative w-full h-[1000vh]" style={{ opacity: revealOpacity }}>
-      {/* Date Reveal Layer - Linked to curtain state */}
+    <div 
+      className="relative w-full h-[1000vh]" 
+      style={{ 
+        opacity: revealOpacity,
+        visibility: isFinished ? 'hidden' : 'visible',
+        pointerEvents: isFinished ? 'none' : 'auto',
+        transition: 'opacity 0.5s ease-out'
+      }}
+    >
+      {/* Date Reveal Layer */}
       <div className="fixed inset-0 z-15 pointer-events-none flex items-center justify-center">
         <div 
           className="text-center mt-[400px] transition-opacity duration-300" 
