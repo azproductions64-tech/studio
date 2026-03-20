@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { CurtainScene } from '@/components/CurtainScene'
 import { GameSection } from '@/components/GameSection'
 import { PersistentMoon } from '@/components/PersistentMoon'
+import { SpaceBackground } from '@/components/SpaceBackground'
 
 export default function Home() {
   const [scrollProgress, setScrollProgress] = useState(0)
@@ -26,6 +27,9 @@ export default function Home() {
 
   return (
     <main className="relative min-h-screen bg-black">
+      {/* Galactic Animation sits at the very bottom of the stack */}
+      <SpaceBackground />
+      
       {/* Persistent Moon stays fixed in the background across all sections */}
       <PersistentMoon scrollProgress={scrollProgress} />
       
