@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { cn } from '@/lib/utils'
-import { Heart, Trophy, RefreshCcw, Coins, Play, Pause, Gamepad2 } from 'lucide-react'
+import { Trophy, RefreshCcw, Coins, Play, Pause, Gamepad2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 // Game Constants
@@ -106,49 +106,49 @@ export function EidiRunner() {
   }, [status, gameLoop])
 
   return (
-    <div className="relative w-full h-[650px] bg-secondary/10 rounded-[2rem] overflow-hidden border border-accent/20 backdrop-blur-md shadow-2xl flex flex-col">
-      {/* Game Header / Branding */}
-      <div className="absolute top-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-6 px-8 py-3 bg-background/40 backdrop-blur-xl rounded-full border border-accent/10 shadow-lg">
-        <div className="flex items-center gap-2">
-          <Trophy className="w-5 h-5 text-accent" />
-          <span className="font-headline text-2xl text-accent tabular-nums">Score: {score}</span>
+    <div className="relative w-full h-screen bg-background overflow-hidden flex flex-col">
+      {/* Game Header / Score Overlay */}
+      <div className="absolute top-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-8 px-10 py-4 bg-background/60 backdrop-blur-2xl rounded-full border border-accent/20 shadow-2xl">
+        <div className="flex items-center gap-3">
+          <Trophy className="w-6 h-6 text-accent" />
+          <span className="font-headline text-3xl text-accent tabular-nums">Score: {score}</span>
         </div>
         
         {status === 'playing' || status === 'paused' ? (
-          <div className="flex items-center gap-2 border-l border-accent/20 pl-6">
+          <div className="flex items-center gap-3 border-l border-accent/20 pl-8">
             <Button 
               variant="ghost" 
               size="icon" 
-              className="h-8 w-8 hover:bg-accent/20 text-accent"
+              className="h-10 w-10 hover:bg-accent/20 text-accent"
               onClick={togglePause}
             >
-              {status === 'paused' ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+              {status === 'paused' ? <Play className="h-6 h-6" /> : <Pause className="h-6 h-6" />}
             </Button>
             <Button 
               variant="ghost" 
               size="icon" 
-              className="h-8 w-8 hover:bg-destructive/20 text-destructive"
+              className="h-10 w-10 hover:bg-destructive/20 text-destructive"
               onClick={resetGame}
             >
-              <RefreshCcw className="h-4 w-4" />
+              <RefreshCcw className="h-6 h-6" />
             </Button>
           </div>
         ) : null}
       </div>
 
-      {/* 3D Track Environment */}
-      <div className="relative flex-1 perspective-[1000px] flex justify-center items-end pb-32">
+      {/* Full-Screen 3D Environment */}
+      <div className="relative flex-1 perspective-[1200px] flex justify-center items-end overflow-hidden">
         <div 
-          className="relative w-[600px] h-[800px] origin-bottom transform rotateX(60deg) bg-gradient-to-t from-primary/30 to-transparent"
-          style={{ transform: 'rotateX(45deg)' }}
+          className="relative w-[120vw] h-[150vh] origin-bottom transform rotateX(60deg) bg-gradient-to-t from-primary/20 via-primary/5 to-transparent"
+          style={{ transform: 'rotateX(55deg) translateY(10%)' }}
         >
-          {/* Lane Dividers */}
-          <div className="absolute inset-0 flex justify-between px-[33%] pointer-events-none">
-            <div className="w-1 h-full bg-accent/5 dashed" />
-            <div className="w-1 h-full bg-accent/5 dashed" />
+          {/* Track Layout */}
+          <div className="absolute inset-x-0 top-0 bottom-0 flex justify-between px-[33%] pointer-events-none">
+            <div className="w-1.5 h-full bg-accent/10 dashed" />
+            <div className="w-1.5 h-full bg-accent/10 dashed" />
           </div>
 
-          {/* Interactive Lane Clickers */}
+          {/* Lane Interaction Zones (Full Width) */}
           {status === 'playing' && (
             <div className="absolute inset-0 flex z-50">
               <div className="flex-1 cursor-pointer" onClick={() => setLane(-1)} />
@@ -165,18 +165,18 @@ export function EidiRunner() {
               style={{
                 left: `${50 + item.lane * 33}%`,
                 bottom: `${item.z}%`,
-                transform: `translate(-50%, 50%) scale(${0.2 + (item.z / 100) * 0.8})`,
-                opacity: Math.min(item.z / 20, 1)
+                transform: `translate(-50%, 50%) scale(${0.1 + (item.z / 100) * 1.5})`,
+                opacity: Math.min(item.z / 10, 1)
               }}
             >
               {item.type === 'eidi' ? (
-                <div className="w-12 h-16 bg-red-600 rounded-sm border-2 border-yellow-400 flex flex-col items-center justify-center shadow-xl animate-bounce">
-                  <div className="text-[10px] font-bold text-yellow-400 mb-1">EIDI</div>
-                  <Coins className="w-6 h-6 text-yellow-400" />
+                <div className="w-20 h-28 bg-red-600 rounded-sm border-2 border-yellow-400 flex flex-col items-center justify-center shadow-[0_20px_40px_rgba(0,0,0,0.5)] animate-bounce">
+                  <div className="text-[12px] font-bold text-yellow-400 mb-2">EIDI</div>
+                  <Coins className="w-10 h-10 text-yellow-400" />
                 </div>
               ) : (
-                <div className="w-24 h-12 bg-accent/80 rounded-lg shadow-2xl flex items-center justify-center border-t-4 border-accent">
-                   <div className="w-full h-1 bg-black/20" />
+                <div className="w-48 h-16 bg-accent/90 rounded-xl shadow-[0_30px_60px_rgba(0,0,0,0.7)] flex items-center justify-center border-t-8 border-accent">
+                   <div className="w-full h-2 bg-black/30" />
                 </div>
               )}
             </div>
@@ -184,23 +184,24 @@ export function EidiRunner() {
         </div>
       </div>
 
-      {/* Player Character */}
+      {/* Player Character (Scaled for full screen) */}
       <div 
-        className="absolute bottom-24 left-1/2 transition-all duration-300 ease-out z-40"
+        className="absolute bottom-[10%] left-1/2 transition-all duration-300 ease-out z-40"
         style={{ 
-          transform: `translateX(calc(-50% + ${lane * 100}px))`,
+          transform: `translateX(calc(-50% + ${lane * 200}px))`,
           opacity: status === 'idle' ? 0 : 1
         }}
       >
         <div className={cn(
-          "relative w-16 h-24 transition-transform duration-300",
+          "relative w-24 h-36 transition-transform duration-300",
           lane !== 0 && (lane > 0 ? "rotate-12" : "-rotate-12")
         )}>
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-10 h-10 bg-[#FFDAB9] rounded-full shadow-lg border-2 border-black/5" />
-          <div className="absolute top-8 left-1/2 -translate-x-1/2 w-12 h-14 bg-accent rounded-b-xl shadow-xl border-x-2 border-accent-foreground/10" />
-          <div className="absolute top-20 left-1/4 w-4 h-6 bg-primary rounded-b-md animate-pulse" />
-          <div className="absolute top-20 right-1/4 w-4 h-6 bg-primary rounded-b-md animate-pulse delay-75" />
-          <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-12 h-4 bg-black/30 rounded-full blur-md" />
+          {/* Stylized Boy Character */}
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-14 h-14 bg-[#FFDAB9] rounded-full shadow-2xl border-2 border-black/5" />
+          <div className="absolute top-12 left-1/2 -translate-x-1/2 w-16 h-20 bg-accent rounded-b-2xl shadow-2xl border-x-2 border-accent-foreground/10" />
+          <div className="absolute top-32 left-[15%] w-6 h-10 bg-primary rounded-b-lg animate-pulse" />
+          <div className="absolute top-32 right-[15%] w-6 h-10 bg-primary rounded-b-lg animate-pulse delay-100" />
+          <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-20 h-6 bg-black/40 rounded-full blur-xl" />
         </div>
       </div>
 
@@ -211,33 +212,33 @@ export function EidiRunner() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-[60] flex items-center justify-center bg-background/90 backdrop-blur-2xl"
+            className="absolute inset-0 z-[60] flex items-center justify-center bg-background/95 backdrop-blur-3xl"
           >
-            <div className="text-center p-12 max-w-lg space-y-8">
-              <div className="space-y-4">
-                <div className="inline-flex items-center gap-3 px-4 py-1.5 bg-accent/10 border border-accent/20 rounded-full text-accent text-xs font-bold uppercase tracking-widest">
-                  <Gamepad2 className="w-4 h-4" />
-                  Mini Game
+            <div className="text-center p-16 max-w-2xl space-y-10">
+              <div className="space-y-6">
+                <div className="inline-flex items-center gap-4 px-6 py-2.5 bg-accent/10 border border-accent/20 rounded-full text-accent text-sm font-bold uppercase tracking-[0.2em]">
+                  <Gamepad2 className="w-5 h-5" />
+                  Eid Special
                 </div>
-                <h3 className="text-6xl font-headline text-accent">Eidi Run</h3>
-                <p className="text-muted-foreground text-lg leading-relaxed italic">
-                  Run through the festive streets, collect as many Eidi envelopes as you can, and dodge the barriers! 
+                <h3 className="text-8xl md:text-9xl font-headline text-accent drop-shadow-2xl">Eidi Run</h3>
+                <p className="text-muted-foreground text-2xl leading-relaxed italic max-w-xl mx-auto">
+                  Dash through the festive streets, collect Eidi envelopes, and celebrate the spirit of giving!
                 </p>
               </div>
               
               <button 
                 onClick={startGame}
-                className="group relative inline-flex items-center gap-4 px-12 py-5 bg-black text-white rounded-full font-bold text-xl hover:scale-105 transition-all shadow-2xl active:scale-95"
+                className="group relative inline-flex items-center gap-6 px-16 py-7 bg-black text-white rounded-full font-bold text-2xl hover:scale-105 transition-all shadow-[0_20px_50px_rgba(0,0,0,0.5)] active:scale-95 border border-white/10"
               >
-                <Play className="w-6 h-6 fill-white" />
+                <Play className="w-8 h-8 fill-white" />
                 START GAME
               </button>
               
-              <div className="pt-4 flex flex-col items-center gap-2">
-                <p className="text-[10px] text-accent/40 uppercase tracking-[0.4em] font-bold">Controls</p>
-                <div className="flex gap-4 text-xs text-muted-foreground/60">
-                  <span className="flex items-center gap-1"><kbd className="bg-secondary px-2 py-1 rounded">←</kbd> <kbd className="bg-secondary px-2 py-1 rounded">→</kbd> Move</span>
-                  <span className="flex items-center gap-1"><kbd className="bg-secondary px-2 py-1 rounded">P</kbd> Pause</span>
+              <div className="pt-8 flex flex-col items-center gap-4">
+                <p className="text-xs text-accent/50 uppercase tracking-[0.5em] font-black">Controls</p>
+                <div className="flex gap-8 text-sm text-muted-foreground/60">
+                  <span className="flex items-center gap-2"><kbd className="bg-secondary px-3 py-1.5 rounded-lg border border-accent/10">←</kbd> <kbd className="bg-secondary px-3 py-1.5 rounded-lg border border-accent/10">→</kbd> Move</span>
+                  <span className="flex items-center gap-2"><kbd className="bg-secondary px-3 py-1.5 rounded-lg border border-accent/10">P</kbd> Pause</span>
                 </div>
               </div>
             </div>
@@ -249,15 +250,15 @@ export function EidiRunner() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-[60] flex items-center justify-center bg-background/60 backdrop-blur-md"
+            className="absolute inset-0 z-[60] flex items-center justify-center bg-background/70 backdrop-blur-xl"
           >
-            <div className="text-center space-y-6">
-              <h4 className="text-4xl font-headline text-accent">Game Paused</h4>
-              <div className="flex gap-4">
-                <Button onClick={togglePause} className="bg-accent text-accent-foreground px-8 py-6 rounded-full font-bold text-lg">
+            <div className="text-center space-y-10">
+              <h4 className="text-7xl font-headline text-accent">Game Paused</h4>
+              <div className="flex gap-6 justify-center">
+                <Button onClick={togglePause} className="bg-accent text-accent-foreground px-12 py-8 rounded-full font-bold text-xl hover:scale-105 transition-transform">
                   Resume
                 </Button>
-                <Button onClick={resetGame} variant="outline" className="border-accent/30 px-8 py-6 rounded-full font-bold text-lg">
+                <Button onClick={resetGame} variant="outline" className="border-accent/40 bg-background/40 px-12 py-8 rounded-full font-bold text-xl hover:bg-accent/10 transition-colors">
                   Quit
                 </Button>
               </div>
@@ -270,24 +271,24 @@ export function EidiRunner() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-[60] flex items-center justify-center bg-destructive/10 backdrop-blur-xl"
+            className="absolute inset-0 z-[60] flex items-center justify-center bg-destructive/10 backdrop-blur-2xl"
           >
-            <div className="text-center p-12 bg-background/80 rounded-[3rem] border border-destructive/20 shadow-2xl space-y-8">
-              <div className="space-y-2">
-                <h3 className="text-5xl font-headline text-destructive">Bummer!</h3>
-                <p className="text-muted-foreground text-xl">You gathered a total of</p>
-                <div className="text-6xl font-headline text-accent py-4">{score} Eidi</div>
+            <div className="text-center p-20 bg-background/90 rounded-[4rem] border border-accent/10 shadow-[0_50px_100px_rgba(0,0,0,0.6)] space-y-10">
+              <div className="space-y-4">
+                <h3 className="text-6xl font-headline text-destructive">Oops!</h3>
+                <p className="text-muted-foreground text-2xl">Your Eidi Collection</p>
+                <div className="text-8xl font-headline text-accent py-6">{score} Eidi</div>
               </div>
               
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-6">
                 <button 
                   onClick={startGame}
-                  className="group relative inline-flex items-center justify-center gap-3 px-10 py-5 bg-black text-white rounded-full font-bold text-lg hover:scale-105 transition-all shadow-xl"
+                  className="group relative inline-flex items-center justify-center gap-4 px-14 py-6 bg-black text-white rounded-full font-bold text-xl hover:scale-105 transition-all shadow-2xl"
                 >
-                  <RefreshCcw className="w-5 h-5 group-hover:rotate-180 transition-transform duration-500" />
+                  <RefreshCcw className="w-6 h-6 group-hover:rotate-180 transition-transform duration-700" />
                   TRY AGAIN
                 </button>
-                <Button variant="ghost" onClick={resetGame} className="text-muted-foreground hover:text-accent">
+                <Button variant="ghost" onClick={resetGame} className="text-muted-foreground hover:text-accent text-lg">
                   Back to Menu
                 </Button>
               </div>
