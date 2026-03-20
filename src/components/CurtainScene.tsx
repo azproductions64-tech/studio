@@ -137,22 +137,6 @@ export function CurtainScene() {
           onClose={() => setShowGenerator(false)} 
         />
       )}
-
-      {/* Decorative Footer Area */}
-      <section className="relative z-0 min-h-[100vh] w-full bg-secondary/20 flex items-center justify-center border-t border-accent/5">
-        <div className="text-center p-20 max-w-2xl">
-           <div className="flex justify-center gap-8 mb-12">
-              {[1, 2, 3].map(i => (
-                <div key={i} className="w-16 h-16 border-2 border-accent/10 rounded-2xl flex items-center justify-center text-accent/30 rotate-45 hover:rotate-90 transition-transform duration-500">
-                  <Sparkles className="w-8 h-8 -rotate-45" />
-                </div>
-              ))}
-           </div>
-           <p className="text-sm font-serif italic text-muted-foreground/60 tracking-[0.8em] uppercase">
-             Eid Veil — Elegance Redefined
-           </p>
-        </div>
-      </section>
     </div>
   )
 }
