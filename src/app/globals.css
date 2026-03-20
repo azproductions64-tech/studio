@@ -69,11 +69,6 @@
                0 0 20px rgba(255, 255, 200, 0.2);
 }
 
-.fringe-pattern {
-  background-image: radial-gradient(circle at 2px 2px, hsl(var(--accent)) 1px, transparent 0);
-  background-size: 8px 8px;
-}
-
 @keyframes moon-glow {
   0%, 100% { filter: drop-shadow(0 0 15px rgba(255, 255, 200, 0.5)); }
   50% { filter: drop-shadow(0 0 35px rgba(255, 255, 200, 0.8)); }

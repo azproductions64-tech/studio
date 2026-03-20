@@ -48,7 +48,7 @@ export function CurtainScene() {
           style={{ opacity: Math.max(0, moonOpacity) }}
         >
           <div className="flex flex-col items-center justify-between h-[85%] py-20">
-             {/* Moon moved 100px lower */}
+             {/* Moon tilted -30 degrees and positioned lower */}
              <div className="relative animate-moon mt-[100px]" style={{ transform: 'rotate(-30deg)' }}>
                 <svg width="120" height="120" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[0_0_20px_rgba(255,255,200,0.4)]">
                   <defs>
@@ -62,7 +62,7 @@ export function CurtainScene() {
                     d="M75 15C55 15 35 35 35 55C35 75 55 95 75 95C60 95 20 85 20 55C20 25 60 15 75 15Z" 
                     fill="url(#moonGradient)" 
                   />
-                  {/* Subtle Crates */}
+                  {/* Subtle Craters */}
                   <circle cx="45" cy="45" r="3" fill="black" opacity="0.05" />
                   <circle cx="55" cy="65" r="5" fill="black" opacity="0.03" />
                   <circle cx="35" cy="75" r="2" fill="black" opacity="0.04" />
@@ -115,11 +115,7 @@ export function CurtainScene() {
       </div>
 
       {/* Main Greeting Section */}
-      <section className="sticky top-0 h-svh w-full flex flex-col items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 opacity-10 pointer-events-none">
-          <div className="absolute inset-0 fringe-pattern opacity-30" />
-        </div>
-
+      <section className="sticky top-0 h-svh w-full flex flex-col items-center justify-center overflow-hidden bg-background">
         <div className={cn(
           "z-10 text-center px-4 max-w-5xl transition-all duration-1000 ease-out transform",
           showGreeting ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
