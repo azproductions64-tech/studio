@@ -1,7 +1,6 @@
 "use client"
 
 import React, { useEffect, useState, useRef } from 'react'
-import { Sparkles } from 'lucide-react'
 import { RealisticLantern } from './RealisticLantern'
 import { cn } from '@/lib/utils'
 
@@ -118,8 +117,6 @@ export function CurtainScene() {
       {/* Main Greeting Section */}
       <section className="sticky top-0 h-svh w-full flex flex-col items-center justify-center overflow-hidden">
         <div className="absolute inset-0 opacity-10 pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 text-accent animate-float"><Sparkles className="w-12 h-12" /></div>
-          <div className="absolute bottom-1/4 right-1/4 text-accent animate-float" style={{ animationDelay: '2s' }}><Sparkles className="w-10 h-10" /></div>
           <div className="absolute inset-0 fringe-pattern opacity-30" />
         </div>
 
