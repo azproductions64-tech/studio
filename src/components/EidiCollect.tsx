@@ -2,13 +2,10 @@
 "use client"
 
 import React, { useRef, useEffect, useState } from "react";
-import * as THREE from "this";
-import * as THREE_INST from "three";
+import * as THREE from "three";
 import { gsap } from "gsap";
 import Link from "next/link";
 import { RefreshCcw } from "lucide-react";
-
-const THREE = THREE_INST;
 
 export function EidiCollect() {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -263,7 +260,7 @@ export function EidiCollect() {
     <div className="relative w-full h-full overflow-hidden bg-black">
       <div ref={mountRef} className="w-full h-full" />
 
-      {/* Score Overlay - Moved to top right and emojis removed */}
+      {/* Score Overlay */}
       <div className="absolute top-8 right-8 text-white font-headline drop-shadow-lg pointer-events-none text-right">
         <div className="text-4xl font-bold flex items-center justify-end gap-3">
           <span className="text-accent">Eidi: {score}</span>
@@ -276,7 +273,8 @@ export function EidiCollect() {
         <div className="absolute inset-0 flex items-center justify-center z-[100] bg-black/60 backdrop-blur-md">
           <div className="text-center bg-background border border-accent/20 p-12 rounded-[2.5rem] shadow-2xl animate-in zoom-in duration-300 max-w-md w-full mx-4">
             <h1 className="text-6xl font-headline text-accent mb-2">Game Over</h1>
-            <p className="text-2xl text-muted-foreground mb-12 font-serif italic">Final Eidi Collected: {score}</p>
+            {/* Increased Final Eidi text size to 48px */}
+            <p className="text-[48px] text-muted-foreground mb-12 font-serif italic leading-tight">Final Eidi Collected: {score}</p>
             
             <div className="flex flex-col gap-4">
               <button 
