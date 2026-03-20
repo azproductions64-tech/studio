@@ -1,16 +1,12 @@
 "use client"
 
 import React, { useEffect, useState, useRef } from 'react'
-import { FringeGenerator } from './FringeGenerator'
 import { Sparkles } from 'lucide-react'
 import { RealisticLantern } from './RealisticLantern'
 import { cn } from '@/lib/utils'
 
 export function CurtainScene() {
   const [scrollProgress, setScrollProgress] = useState(0)
-  const [showGenerator, setShowGenerator] = useState(false)
-  const [customFringe, setCustomFringe] = useState<string | null>(null)
-  
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -44,7 +40,6 @@ export function CurtainScene() {
         >
           <div className="flex flex-col items-center gap-12">
              <div className="relative animate-moon" style={{ transform: 'rotate(-30deg)' }}>
-                {/* Custom Realistic Crescent Moon SVG */}
                 <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[0_0_20px_rgba(255,255,200,0.4)]">
                   <defs>
                     <radialGradient id="moonGradient" cx="50%" cy="50%" r="50%" fx="30%" fy="30%">
@@ -81,15 +76,11 @@ export function CurtainScene() {
           <div 
             className="absolute top-0 right-0 w-12 h-full bg-accent/80"
             style={{ 
-              backgroundImage: customFringe ? `url(${customFringe})` : undefined,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center right',
               clipPath: 'polygon(80% 0%, 100% 0%, 100% 100%, 0% 100%)'
             }}
           />
           <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent opacity-80" />
           
-          {/* Lanterns on Left Curtain */}
           <div className="absolute left-[15%] top-0"><RealisticLantern size={120} delay="0s" /></div>
           <div className="absolute left-[45%] top-0"><RealisticLantern size={80} delay="0.4s" /></div>
           <div className="absolute left-[30%] top-0"><RealisticLantern size={150} delay="0.8s" topOffset={200} /></div>
@@ -103,15 +94,11 @@ export function CurtainScene() {
           <div 
             className="absolute top-0 left-0 w-12 h-full bg-accent/80"
             style={{ 
-              backgroundImage: customFringe ? `url(${customFringe})` : undefined,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center left',
               clipPath: 'polygon(0% 0%, 20% 0%, 100% 100%, 0% 100%)'
             }}
           />
           <div className="absolute inset-0 bg-gradient-to-l from-black/60 via-transparent to-transparent opacity-80" />
 
-          {/* Lanterns on Right Curtain */}
           <div className="absolute right-[10%] top-0"><RealisticLantern size={100} delay="0.2s" /></div>
           <div className="absolute right-[25%] top-0"><RealisticLantern size={70} delay="0.6s" topOffset={150} /></div>
           <div className="absolute right-[40%] top-0"><RealisticLantern size={130} delay="1s" topOffset={300} /></div>
@@ -147,25 +134,6 @@ export function CurtainScene() {
           <span className="text-[10px] text-accent/50 uppercase tracking-[0.5em] font-bold">Slide to Open</span>
         </div>
       </section>
-
-      {/* Customization Tool */}
-      <button 
-        onClick={() => setShowGenerator(!showGenerator)}
-        className="fixed bottom-8 right-8 z-50 p-5 bg-accent text-accent-foreground rounded-full shadow-[0_10px_30px_rgba(255,255,200,0.2)] hover:scale-110 active:scale-95 transition-all flex items-center gap-3 font-bold text-xs uppercase tracking-widest border-2 border-accent-foreground/10"
-      >
-        <Sparkles className="h-5 w-5" />
-        Fringe
-      </button>
-
-      {showGenerator && (
-        <FringeGenerator 
-          onPatternGenerated={(uri) => {
-            setCustomFringe(uri)
-            setShowGenerator(false)
-          }} 
-          onClose={() => setShowGenerator(false)} 
-        />
-      )}
     </div>
   )
 }
