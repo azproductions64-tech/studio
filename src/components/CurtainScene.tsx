@@ -24,27 +24,33 @@ export function CurtainScene() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  // Start with a small gap (2%) and expand
-  const curtainLeftTransform = `translateX(-${scrollProgress * 105}%)`
-  const curtainRightTransform = `translateX(${scrollProgress * 105}%)`
-  const overlayOpacity = 1 - scrollProgress * 2.5
+  // Start with a 50px gap (25px offset for each side)
+  const curtainLeftTransform = `translateX(calc(-${scrollProgress * 105}% - 25px))`
+  const curtainRightTransform = `translateX(calc(${scrollProgress * 105}% + 25px))`
+  const overlayOpacity = 1 - scrollProgress * 3
 
   return (
-    <div ref={containerRef} className="relative w-full h-[250vh] bg-background">
+    <div ref={containerRef} className="relative w-full h-[300vh] bg-background">
       {/* Curtain Layer - Fixed until reveal completes */}
       <div className="fixed inset-0 z-40 pointer-events-none overflow-hidden">
         
-        {/* The Moon revealed in the gap */}
+        {/* Reveal Content (Moon and Date) in the 50px Gap */}
         <div 
-          className="absolute inset-0 flex items-center justify-center transition-opacity duration-300"
+          className="absolute inset-0 flex flex-col items-center justify-center transition-opacity duration-300"
           style={{ opacity: Math.max(0, overlayOpacity) }}
         >
-          <div className="relative flex flex-col items-center">
-             <Moon className="w-24 h-24 text-accent fill-accent animate-moon mb-4" />
+          {/* Moon perfectly fitted in the upper part of the gap */}
+          <div className="flex flex-col items-center gap-12">
+             <div className="relative">
+                <Moon className="w-12 h-12 text-accent fill-accent animate-moon" />
+                <div className="absolute inset-0 blur-2xl bg-accent/20 rounded-full scale-150" />
+             </div>
+             
+             {/* Date fitted in the bottom/lower part of the A-shape opening */}
              <div className="text-center mt-32">
-                <p className="text-accent/60 font-serif italic text-lg tracking-[0.4em] mb-2 uppercase">The Dawn Of</p>
-                <h2 className="text-4xl md:text-7xl font-serif text-accent tracking-tighter drop-shadow-lg">
-                  21 - 03 - 2026
+                <p className="text-accent/40 font-serif italic text-sm tracking-[0.5em] mb-4 uppercase">Coming Together</p>
+                <h2 className="text-3xl md:text-5xl font-serif text-accent tracking-widest drop-shadow-2xl">
+                  21 . 03 . 2026
                 </h2>
              </div>
           </div>
@@ -52,75 +58,74 @@ export function CurtainScene() {
 
         {/* Left Curtain */}
         <div 
-          className="absolute top-0 left-0 w-[51%] h-full bg-primary curtain-left shadow-[15px_0_40px_rgba(0,0,0,0.6)] transition-transform duration-75 ease-out border-r border-accent/20"
+          className="absolute top-0 left-0 w-1/2 h-full bg-primary curtain-left shadow-[20px_0_50px_rgba(0,0,0,0.8)] transition-transform duration-75 ease-out border-r border-accent/10"
           style={{ transform: curtainLeftTransform }}
         >
-          {/* Inner Edge Gold Accents */}
+          {/* Gold Edge Fringe */}
           <div 
-            className="absolute top-0 right-0 w-6 h-full bg-accent/90"
+            className="absolute top-0 right-0 w-8 h-full bg-accent/80"
             style={{ 
               backgroundImage: customFringe ? `url(${customFringe})` : undefined,
               backgroundSize: 'cover',
               backgroundPosition: 'center right',
-              clipPath: 'polygon(70% 0%, 100% 0%, 100% 100%, 0% 100%)'
+              clipPath: 'polygon(80% 0%, 100% 0%, 100% 100%, 0% 100%)'
             }}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent opacity-80" />
         </div>
 
         {/* Right Curtain */}
         <div 
-          className="absolute top-0 right-0 w-[51%] h-full bg-primary curtain-right shadow-[-15px_0_40px_rgba(0,0,0,0.6)] transition-transform duration-75 ease-out border-l border-accent/20"
+          className="absolute top-0 right-0 w-1/2 h-full bg-primary curtain-right shadow-[-20px_0_50px_rgba(0,0,0,0.8)] transition-transform duration-75 ease-out border-l border-accent/10"
           style={{ transform: curtainRightTransform }}
         >
-          {/* Inner Edge Gold Accents */}
+          {/* Gold Edge Fringe */}
           <div 
-            className="absolute top-0 left-0 w-6 h-full bg-accent/90"
+            className="absolute top-0 left-0 w-8 h-full bg-accent/80"
             style={{ 
               backgroundImage: customFringe ? `url(${customFringe})` : undefined,
               backgroundSize: 'cover',
               backgroundPosition: 'center left',
-              clipPath: 'polygon(0% 0%, 30% 0%, 100% 100%, 0% 100%)'
+              clipPath: 'polygon(0% 0%, 20% 0%, 100% 100%, 0% 100%)'
             }}
           />
-          <div className="absolute inset-0 bg-gradient-to-l from-black/40 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-l from-black/60 via-transparent to-transparent opacity-80" />
         </div>
       </div>
 
-      {/* Hero Content - Behind curtains */}
+      {/* Main Greeting - Behind the curtains */}
       <section className="sticky top-0 h-svh w-full flex flex-col items-center justify-center overflow-hidden">
-        {/* Subtile background patterns */}
         <div className="absolute inset-0 opacity-10 pointer-events-none">
-          <div className="absolute top-10 left-10 text-accent animate-float"><Sparkles className="w-12 h-12" /></div>
-          <div className="absolute bottom-20 right-20 text-accent animate-float" style={{ animationDelay: '1s' }}><Sparkles className="w-8 h-8" /></div>
-          <div className="absolute inset-0 fringe-pattern opacity-50" />
+          <div className="absolute top-1/4 left-1/4 text-accent animate-float"><Sparkles className="w-12 h-12" /></div>
+          <div className="absolute bottom-1/4 right-1/4 text-accent animate-float" style={{ animationDelay: '2s' }}><Sparkles className="w-10 h-10" /></div>
+          <div className="absolute inset-0 fringe-pattern opacity-30" />
         </div>
 
-        <div className="z-10 text-center px-4 max-w-4xl">
-          <h1 className="text-6xl md:text-9xl font-headline text-accent animate-glow mb-6 leading-tight">
+        <div className="z-10 text-center px-4 max-w-5xl">
+          <h1 className="text-7xl md:text-[10rem] font-headline text-accent animate-glow mb-8 leading-none tracking-tighter">
             Eid Mubarak
           </h1>
-          <p className="text-lg md:text-2xl font-serif italic text-muted-foreground/80 max-w-2xl mx-auto leading-relaxed">
-            Wishing you a joyous celebration filled with love, prosperity, and the warmth of kinship. May your home be blessed today and always.
+          <p className="text-xl md:text-3xl font-serif italic text-muted-foreground/90 max-w-3xl mx-auto leading-relaxed font-light">
+            Wishing you a season of light, a home filled with laughter, and a heart brimming with peace.
           </p>
         </div>
 
-        {/* Scroll Indicator */}
-        <div className={`absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 transition-opacity duration-500 ${scrollProgress > 0.1 ? 'opacity-0' : 'opacity-100'}`}>
-          <div className="w-6 h-10 border-2 border-accent/40 rounded-full flex justify-center p-1">
-            <div className="w-1 h-2 bg-accent rounded-full animate-bounce" />
+        {/* Scroll Prompt */}
+        <div className={`absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 transition-opacity duration-500 ${scrollProgress > 0.05 ? 'opacity-0' : 'opacity-100'}`}>
+          <div className="w-8 h-12 border-2 border-accent/30 rounded-full flex justify-center p-2">
+            <div className="w-1.5 h-3 bg-accent/60 rounded-full animate-bounce" />
           </div>
-          <span className="text-[10px] text-accent/60 uppercase tracking-widest font-bold">Scroll to Reveal</span>
+          <span className="text-[10px] text-accent/50 uppercase tracking-[0.5em] font-bold">Slide to Open</span>
         </div>
       </section>
 
-      {/* Floating Action for GenAI Tool */}
+      {/* Customization Tool */}
       <button 
         onClick={() => setShowGenerator(!showGenerator)}
-        className="fixed bottom-6 right-6 z-50 p-4 bg-accent text-accent-foreground rounded-full shadow-xl hover:scale-110 transition-transform flex items-center gap-2 font-bold text-xs uppercase tracking-tighter"
+        className="fixed bottom-8 right-8 z-50 p-5 bg-accent text-accent-foreground rounded-full shadow-[0_10px_30px_rgba(250,230,66,0.3)] hover:scale-110 active:scale-95 transition-all flex items-center gap-3 font-bold text-xs uppercase tracking-widest border-2 border-accent-foreground/10"
       >
-        <Sparkles className="h-4 w-4" />
-        Design Fringe
+        <Sparkles className="h-5 w-5" />
+        Fringe
       </button>
 
       {showGenerator && (
@@ -133,18 +138,18 @@ export function CurtainScene() {
         />
       )}
 
-      {/* Bottom Content for extra scroll depth */}
-      <section className="relative z-0 min-h-[50vh] w-full bg-secondary/30 flex items-center justify-center border-t border-accent/10">
-        <div className="text-center p-12 space-y-8">
-           <div className="flex justify-center gap-4">
+      {/* Decorative Footer Area */}
+      <section className="relative z-0 min-h-[100vh] w-full bg-secondary/20 flex items-center justify-center border-t border-accent/5">
+        <div className="text-center p-20 max-w-2xl">
+           <div className="flex justify-center gap-8 mb-12">
               {[1, 2, 3].map(i => (
-                <div key={i} className="w-12 h-12 border border-accent/20 rounded-lg flex items-center justify-center text-accent/40">
-                  <Sparkles className="w-6 h-6" />
+                <div key={i} className="w-16 h-16 border-2 border-accent/10 rounded-2xl flex items-center justify-center text-accent/30 rotate-45 hover:rotate-90 transition-transform duration-500">
+                  <Sparkles className="w-8 h-8 -rotate-45" />
                 </div>
               ))}
            </div>
-           <p className="text-sm font-serif italic text-muted-foreground tracking-widest uppercase">
-             Eid Veil — Crafted for Festive Elegance
+           <p className="text-sm font-serif italic text-muted-foreground/60 tracking-[0.8em] uppercase">
+             Eid Veil — Elegance Redefined
            </p>
         </div>
       </section>
