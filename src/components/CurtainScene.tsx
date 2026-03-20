@@ -43,7 +43,7 @@ export function CurtainScene() {
           style={{ opacity: Math.max(0, overlayOpacity) }}
         >
           <div className="flex flex-col items-center gap-12">
-             <div className="relative animate-moon" style={{ transform: 'rotate(-90deg)' }}>
+             <div className="relative animate-moon" style={{ transform: 'rotate(-30deg)' }}>
                 {/* Custom Realistic Crescent Moon SVG */}
                 <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[0_0_20px_rgba(255,255,200,0.4)]">
                   <defs>
