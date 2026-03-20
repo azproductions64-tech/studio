@@ -4,6 +4,8 @@
 import React, { useRef, useEffect, useState } from "react";
 import * as THREE from "three";
 import { gsap } from "gsap";
+import Link from "next/link";
+import { RefreshCcw, Home } from "lucide-react";
 
 export function EidiCollect() {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -102,6 +104,11 @@ export function EidiCollect() {
 
     const keyHandler = (e: KeyboardEvent) => {
       if (gameOver) return;
+      // Prevent browser scrolling on arrow/space keys
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) {
+        e.preventDefault();
+      }
+
       if (e.key === "a" || e.key === "ArrowLeft") moveLane(-1);
       if (e.key === "d" || e.key === "ArrowRight") moveLane(1);
       if (e.key === " " || e.key === "ArrowUp") jump();
@@ -251,25 +258,40 @@ export function EidiCollect() {
   }, [gameId]);
 
   return (
-    <div className="relative w-full h-screen overflow-hidden bg-black">
+    <div className="relative w-full h-full overflow-hidden bg-black">
       <div ref={mountRef} className="w-full h-full" />
 
-      <div className="absolute top-8 left-8 text-white font-['Outfit'] drop-shadow-lg pointer-events-none">
-        <div className="text-4xl font-bold">🌙 Eidi Coins: {score}</div>
-        <div className="text-xl opacity-80 mt-1 uppercase tracking-widest">Level: {level.name}</div>
+      {/* Score Overlay */}
+      <div className="absolute top-8 left-8 text-white font-headline drop-shadow-lg pointer-events-none">
+        <div className="text-4xl font-bold flex items-center gap-3">
+          🌙 <span className="text-accent">Eidi: {score}</span>
+        </div>
+        <div className="text-xl opacity-70 mt-1 uppercase tracking-widest font-serif italic">Level: {level.name}</div>
       </div>
 
+      {/* Game Over Modal */}
       {gameOver && (
-        <div className="absolute inset-0 flex items-center justify-center z-50 bg-black/40 backdrop-blur-sm">
-          <div className="text-center bg-white p-12 rounded-[2rem] shadow-2xl font-['Outfit'] animate-in zoom-in duration-300">
-            <h1 className="text-6xl font-bold text-gray-900 mb-2">Game Over</h1>
-            <p className="text-2xl text-gray-600 mb-8">Final Eidi Collection: {score}</p>
-            <button 
-              onClick={() => { scoreRef.current = 0; setScore(0); setGameOver(false); setGameId(id => id + 1); }}
-              className="px-12 py-4 bg-blue-600 text-white text-xl font-bold rounded-full hover:scale-105 transition-transform shadow-lg active:scale-95"
-            >
-              Play Again
-            </button>
+        <div className="absolute inset-0 flex items-center justify-center z-[100] bg-black/60 backdrop-blur-md">
+          <div className="text-center bg-background border border-accent/20 p-12 rounded-[2.5rem] shadow-2xl animate-in zoom-in duration-300 max-w-md w-full mx-4">
+            <h1 className="text-6xl font-headline text-accent mb-2">Game Over</h1>
+            <p className="text-2xl text-muted-foreground mb-12 font-serif italic">Final Eidi Collected: {score}</p>
+            
+            <div className="flex flex-col gap-4">
+              <button 
+                onClick={() => { scoreRef.current = 0; setScore(0); setGameOver(false); setGameId(id => id + 1); }}
+                className="flex items-center justify-center gap-3 w-full py-5 bg-accent text-accent-foreground text-xl font-bold rounded-full hover:scale-105 transition-transform shadow-lg active:scale-95"
+              >
+                <RefreshCcw className="w-6 h-6" />
+                Play Again
+              </button>
+              
+              <Link href="/">
+                <button className="flex items-center justify-center gap-3 w-full py-5 bg-white/5 border border-white/10 text-white text-xl font-bold rounded-full hover:bg-white/10 transition-colors shadow-lg">
+                  <Home className="w-6 h-6" />
+                  Back to Greeting
+                </button>
+              </Link>
+            </div>
           </div>
         </div>
       )}
