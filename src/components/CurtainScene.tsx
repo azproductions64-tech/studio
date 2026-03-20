@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { FringeGenerator } from './FringeGenerator'
 import { Sparkles, Moon } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 export function CurtainScene() {
   const [scrollProgress, setScrollProgress] = useState(0)
@@ -16,7 +17,8 @@ export function CurtainScene() {
       if (!containerRef.current) return
       const scrollY = window.scrollY
       const viewportHeight = window.innerHeight
-      const progress = Math.min(scrollY / viewportHeight, 1)
+      // We use 1.5x viewport height for the reveal phase
+      const progress = Math.min(scrollY / (viewportHeight * 1.5), 1)
       setScrollProgress(progress)
     }
 
@@ -24,29 +26,32 @@ export function CurtainScene() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  // Start with a 50px gap (25px offset for each side)
-  const curtainLeftTransform = `translateX(calc(-${scrollProgress * 105}% - 25px))`
-  const curtainRightTransform = `translateX(calc(${scrollProgress * 105}% + 25px))`
-  const overlayOpacity = 1 - scrollProgress * 3
+  // Increased gap: 100px total (50px offset for each side)
+  const curtainLeftTransform = `translateX(calc(-${scrollProgress * 120}% - 50px))`
+  const curtainRightTransform = `translateX(calc(${scrollProgress * 120}% + 50px))`
+  
+  // Overlay content (moon/date) fades out as we scroll
+  const overlayOpacity = 1 - scrollProgress * 4
+  
+  // Greeting text should only appear when reveal is almost complete
+  const showGreeting = scrollProgress > 0.95
 
   return (
-    <div ref={containerRef} className="relative w-full h-[300vh] bg-background">
+    <div ref={containerRef} className="relative w-full h-[400vh] bg-background">
       {/* Curtain Layer - Fixed until reveal completes */}
       <div className="fixed inset-0 z-40 pointer-events-none overflow-hidden">
         
-        {/* Reveal Content (Moon and Date) in the 50px Gap */}
+        {/* Reveal Content (Moon and Date) in the Gap */}
         <div 
-          className="absolute inset-0 flex flex-col items-center justify-center transition-opacity duration-300"
+          className="absolute inset-0 flex flex-col items-center justify-center transition-opacity duration-500"
           style={{ opacity: Math.max(0, overlayOpacity) }}
         >
-          {/* Moon perfectly fitted in the upper part of the gap */}
           <div className="flex flex-col items-center gap-12">
              <div className="relative">
-                <Moon className="w-12 h-12 text-accent fill-accent animate-moon" />
+                <Moon className="w-16 h-16 text-accent fill-accent animate-moon" />
                 <div className="absolute inset-0 blur-2xl bg-accent/20 rounded-full scale-150" />
              </div>
              
-             {/* Date fitted in the bottom/lower part of the A-shape opening */}
              <div className="text-center mt-32">
                 <p className="text-accent/40 font-serif italic text-sm tracking-[0.5em] mb-4 uppercase">Coming Together</p>
                 <h2 className="text-3xl md:text-5xl font-serif text-accent tracking-widest drop-shadow-2xl">
@@ -63,7 +68,7 @@ export function CurtainScene() {
         >
           {/* Gold Edge Fringe */}
           <div 
-            className="absolute top-0 right-0 w-8 h-full bg-accent/80"
+            className="absolute top-0 right-0 w-12 h-full bg-accent/80"
             style={{ 
               backgroundImage: customFringe ? `url(${customFringe})` : undefined,
               backgroundSize: 'cover',
@@ -81,7 +86,7 @@ export function CurtainScene() {
         >
           {/* Gold Edge Fringe */}
           <div 
-            className="absolute top-0 left-0 w-8 h-full bg-accent/80"
+            className="absolute top-0 left-0 w-12 h-full bg-accent/80"
             style={{ 
               backgroundImage: customFringe ? `url(${customFringe})` : undefined,
               backgroundSize: 'cover',
@@ -101,7 +106,10 @@ export function CurtainScene() {
           <div className="absolute inset-0 fringe-pattern opacity-30" />
         </div>
 
-        <div className="z-10 text-center px-4 max-w-5xl">
+        <div className={cn(
+          "z-10 text-center px-4 max-w-5xl transition-all duration-1000 ease-out transform",
+          showGreeting ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
+        )}>
           <h1 className="text-7xl md:text-[10rem] font-headline text-accent animate-glow mb-8 leading-none tracking-tighter">
             Eid Mubarak
           </h1>
