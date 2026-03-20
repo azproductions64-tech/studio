@@ -1,38 +1,58 @@
 "use client"
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { cn } from '@/lib/utils'
 
 interface RealisticLanternProps {
   size?: number;
   className?: string;
   delay?: string;
+  topOffset?: number; // Distance from top of curtain to lantern ring
 }
 
-export function RealisticLantern({ size = 100, className, delay = "0s" }: RealisticLanternProps) {
+export function RealisticLantern({ size = 100, className, delay = "0s", topOffset = 0 }: RealisticLanternProps) {
   const [isLit, setIsLit] = useState(false)
+  const [isToggled, setIsToggled] = useState(false)
+  const [isShaking, setIsShaking] = useState(false)
 
-  // Dark yellow color for the glow
-  const darkYellow = "200, 180, 0"
+  // Auto-ignite after drop animation
+  useEffect(() => {
+    const igniteTimeout = setTimeout(() => {
+      setIsLit(true)
+    }, 2500 + parseFloat(delay) * 1000) // Delay + drop duration
+    
+    return () => clearTimeout(igniteTimeout)
+  }, [delay])
+
+  const handleToggle = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    setIsToggled(!isToggled)
+    setIsShaking(true)
+    // Stop shaking after a short duration
+    setTimeout(() => setIsShaking(false), 800)
+  }
+
+  // Dark yellow/golden color for the glow
+  const darkYellow = "218, 165, 32"
 
   return (
     <div 
       className={cn(
-        "relative cursor-pointer transition-all duration-700 ease-in-out animate-float", 
-        isLit && "lantern-on",
+        "relative cursor-pointer transition-all duration-700 ease-in-out lantern-drop-anim",
+        isLit && !isToggled && "lantern-on",
+        isLit && isToggled && "lantern-on-intense",
+        isShaking && "lantern-shake-anim",
         className
       )}
       style={{ 
         width: size, 
         height: size * 1.6,
-        animationDelay: delay 
+        animationDelay: `calc(1s + ${delay})`,
+        marginTop: topOffset
       }}
-      onClick={(e) => {
-        e.stopPropagation() // Prevent triggering curtain scroll if clicked
-        setIsLit(!isLit)
-      }}
+      onClick={handleToggle}
     >
-      <svg viewBox="0 0 100 160" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
+      <svg viewBox="0 0 100 160" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full overflow-visible">
         <defs>
           <linearGradient id="metalGradient" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#1a1a1a" />
@@ -40,10 +60,13 @@ export function RealisticLantern({ size = 100, className, delay = "0s" }: Realis
             <stop offset="100%" stopColor="#1a1a1a" />
           </linearGradient>
           <radialGradient id="innerGlow" cx="50%" cy="60%" r="50%">
-            <stop offset="0%" stopColor={`rgba(${darkYellow}, 0.8)`} />
+            <stop offset="0%" stopColor={`rgba(${darkYellow}, ${isToggled ? '1' : '0.8'})`} />
             <stop offset="100%" stopColor={`rgba(${darkYellow}, 0)`} />
           </radialGradient>
         </defs>
+
+        {/* The Black String extending upwards */}
+        <line x1="50" y1="-1000" x2="50" y2="4" stroke="#000" strokeWidth="2" />
 
         {/* Hanging Ring */}
         <circle cx="50" cy="12" r="8" stroke="url(#metalGradient)" strokeWidth="3" />
@@ -57,16 +80,21 @@ export function RealisticLantern({ size = 100, className, delay = "0s" }: Realis
         <path d="M50 45V125" stroke="url(#metalGradient)" strokeWidth="2" opacity="0.5" />
         
         {/* Glass Panels */}
-        <rect x="20" y="50" width="60" height="70" fill={isLit ? "url(#innerGlow)" : "rgba(255,255,255,0.05)"} rx="2" className="transition-all duration-1000" />
+        <rect 
+          x="20" y="50" width="60" height="70" 
+          fill={isLit ? "url(#innerGlow)" : "rgba(255,255,255,0.05)"} 
+          rx="2" 
+          className="transition-all duration-1000" 
+        />
         
         {/* Intricate Geometric Pattern */}
-        <path d="M20 70H80M20 95H80M40 50V120M60 50V120" stroke="rgba(200, 180, 0, 0.15)" strokeWidth="0.5" />
+        <path d="M20 70H80M20 95H80M40 50V120M60 50V120" stroke="rgba(218, 165, 32, 0.15)" strokeWidth="0.5" />
         
         {/* The Candle/Light Source */}
         {isLit && (
-          <g className="animate-pulse">
-            <path d="M45 105 Q50 85 55 105 Z" fill="#CCAC00" />
-            <circle cx="50" cy="100" r="12" fill="white" opacity="0.2" />
+          <g className={cn("transition-all duration-500", isToggled ? "scale-110 origin-center" : "animate-pulse")}>
+            <path d="M45 105 Q50 85 55 105 Z" fill={`rgba(${darkYellow}, 1)`} />
+            <circle cx="50" cy="100" r={isToggled ? "18" : "12"} fill="white" opacity={isToggled ? "0.4" : "0.2"} />
           </g>
         )}
 

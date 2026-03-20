@@ -57,7 +57,6 @@ export function CurtainScene() {
                     d="M75 15C55 15 35 35 35 55C35 75 55 95 75 95C60 95 20 85 20 55C20 25 60 15 75 15Z" 
                     fill="url(#moonGradient)" 
                   />
-                  {/* Subtle Texture/Craters */}
                   <circle cx="35" cy="45" r="2" fill="black" opacity="0.03" />
                   <circle cx="42" cy="60" r="3" fill="black" opacity="0.03" />
                   <circle cx="30" cy="55" r="1.5" fill="black" opacity="0.03" />
@@ -91,9 +90,9 @@ export function CurtainScene() {
           <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent opacity-80" />
           
           {/* Lanterns on Left Curtain */}
-          <div className="absolute left-[20%] top-[15%]"><RealisticLantern size={120} delay="0s" /></div>
-          <div className="absolute left-[50%] top-[40%]"><RealisticLantern size={80} delay="1s" /></div>
-          <div className="absolute left-[30%] bottom-[15%]"><RealisticLantern size={150} delay="2s" /></div>
+          <div className="absolute left-[15%] top-0"><RealisticLantern size={120} delay="0s" /></div>
+          <div className="absolute left-[45%] top-0"><RealisticLantern size={80} delay="0.4s" /></div>
+          <div className="absolute left-[30%] top-0"><RealisticLantern size={150} delay="0.8s" topOffset={200} /></div>
         </div>
 
         {/* Right Curtain */}
@@ -113,10 +112,10 @@ export function CurtainScene() {
           <div className="absolute inset-0 bg-gradient-to-l from-black/60 via-transparent to-transparent opacity-80" />
 
           {/* Lanterns on Right Curtain */}
-          <div className="absolute right-[25%] top-[20%]"><RealisticLantern size={100} delay="0.5s" /></div>
-          <div className="absolute right-[10%] top-[40%]"><RealisticLantern size={70} delay="1.5s" /></div>
-          <div className="absolute right-[40%] top-[60%]"><RealisticLantern size={130} delay="2.5s" /></div>
-          <div className="absolute right-[15%] bottom-[10%]"><RealisticLantern size={90} delay="3s" /></div>
+          <div className="absolute right-[10%] top-0"><RealisticLantern size={100} delay="0.2s" /></div>
+          <div className="absolute right-[25%] top-0"><RealisticLantern size={70} delay="0.6s" topOffset={150} /></div>
+          <div className="absolute right-[40%] top-0"><RealisticLantern size={130} delay="1s" topOffset={300} /></div>
+          <div className="absolute right-[15%] top-0"><RealisticLantern size={90} delay="1.2s" topOffset={450} /></div>
         </div>
       </div>
 

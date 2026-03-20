@@ -39,12 +39,10 @@
 }
 
 .curtain-left {
-  /* Flared A-shape opening: Slants inward at the bottom-right corner */
   clip-path: polygon(0% 0%, 100% 0%, 75% 100%, 0% 100%);
 }
 
 .curtain-right {
-  /* Flared A-shape opening: Slants inward at the bottom-left corner */
   clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 25% 100%);
 }
 
@@ -76,11 +74,39 @@
   animation: float 4s ease-in-out infinite;
 }
 
+@keyframes lantern-drop {
+  0% { transform: translateY(-150%); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes lantern-shake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-5deg); }
+  75% { transform: rotate(5deg); }
+}
+
 @keyframes lantern-glow-pulse {
-  0%, 100% { filter: drop-shadow(0 0 5px rgba(200, 180, 0, 0.3)); }
-  50% { filter: drop-shadow(0 0 25px rgba(200, 180, 0, 0.8)); }
+  0%, 100% { filter: drop-shadow(0 0 15px rgba(218, 165, 32, 0.4)); }
+  50% { filter: drop-shadow(0 0 35px rgba(218, 165, 32, 0.8)); }
+}
+
+@keyframes lantern-glow-intense {
+  0%, 100% { filter: drop-shadow(0 0 25px rgba(218, 165, 32, 0.6)); }
+  50% { filter: drop-shadow(0 0 60px rgba(218, 165, 32, 1)); }
+}
+
+.lantern-drop-anim {
+  animation: lantern-drop 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.lantern-shake-anim {
+  animation: lantern-shake 0.4s ease-in-out infinite;
 }
 
 .lantern-on {
-  animation: lantern-glow-pulse 2s ease-in-out infinite;
+  animation: lantern-glow-pulse 3s ease-in-out infinite;
+}
+
+.lantern-on-intense {
+  animation: lantern-glow-intense 1.5s ease-in-out infinite;
 }
