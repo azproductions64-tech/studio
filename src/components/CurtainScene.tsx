@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useRef } from 'react'
 import { FringeGenerator } from './FringeGenerator'
-import { Sparkles, Moon } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export function CurtainScene() {
@@ -17,7 +17,6 @@ export function CurtainScene() {
       if (!containerRef.current) return
       const scrollY = window.scrollY
       const viewportHeight = window.innerHeight
-      // We use 1.5x viewport height for the reveal phase
       const progress = Math.min(scrollY / (viewportHeight * 1.5), 1)
       setScrollProgress(progress)
     }
@@ -26,30 +25,54 @@ export function CurtainScene() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  // Increased gap: 100px total (50px offset for each side)
   const curtainLeftTransform = `translateX(calc(-${scrollProgress * 120}% - 50px))`
   const curtainRightTransform = `translateX(calc(${scrollProgress * 120}% + 50px))`
   
-  // Overlay content (moon/date) fades out as we scroll
   const overlayOpacity = 1 - scrollProgress * 4
-  
-  // Greeting text should only appear when reveal is almost complete
   const showGreeting = scrollProgress > 0.95
 
   return (
     <div ref={containerRef} className="relative w-full h-[400vh] bg-background">
-      {/* Curtain Layer - Fixed until reveal completes */}
+      {/* Curtain Layer */}
       <div className="fixed inset-0 z-40 pointer-events-none overflow-hidden">
         
-        {/* Reveal Content (Moon and Date) in the Gap */}
+        {/* Realistic Moon and Date in the Gap */}
         <div 
           className="absolute inset-0 flex flex-col items-center justify-center transition-opacity duration-500"
           style={{ opacity: Math.max(0, overlayOpacity) }}
         >
           <div className="flex flex-col items-center gap-12">
-             <div className="relative">
-                <Moon className="w-16 h-16 text-accent fill-accent animate-moon" />
-                <div className="absolute inset-0 blur-2xl bg-accent/20 rounded-full scale-150" />
+             <div className="relative animate-moon">
+                {/* Custom Realistic Crescent Moon SVG */}
+                <svg width="80" height="80" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[0_0_20px_rgba(255,255,200,0.4)]">
+                  <defs>
+                    <radialGradient id="moonGradient" cx="50%" cy="50%" r="50%" fx="30%" fy="30%">
+                      <stop offset="0%" stopColor="#FFFDE7" />
+                      <stop offset="70%" stopColor="#FFF9C4" />
+                      <stop offset="100%" stopColor="#FFF59D" />
+                    </radialGradient>
+                    <filter id="crater" x="-20%" y="-20%" width="140%" height="140%">
+                      <feGaussianBlur in="SourceAlpha" stdDeviation="0.5" />
+                      <feOffset dx="0.5" dy="0.5" result="offsetblur" />
+                      <feComponentTransfer>
+                        <feFuncA type="linear" slope="0.3" />
+                      </feComponentTransfer>
+                      <feMerge>
+                        <feMergeNode />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  <path 
+                    d="M75 15C55 15 35 35 35 55C35 75 55 95 75 95C60 95 20 85 20 55C20 25 60 15 75 15Z" 
+                    fill="url(#moonGradient)" 
+                  />
+                  {/* Subtle Texture/Craters */}
+                  <circle cx="35" cy="45" r="2" fill="black" opacity="0.05" filter="url(#crater)" />
+                  <circle cx="42" cy="60" r="3" fill="black" opacity="0.05" filter="url(#crater)" />
+                  <circle cx="30" cy="55" r="1.5" fill="black" opacity="0.05" filter="url(#crater)" />
+                </svg>
+                <div className="absolute inset-0 blur-3xl bg-accent/10 rounded-full scale-[2.5]" />
              </div>
              
              <div className="text-center mt-32">
@@ -66,7 +89,6 @@ export function CurtainScene() {
           className="absolute top-0 left-0 w-1/2 h-full bg-primary curtain-left shadow-[20px_0_50px_rgba(0,0,0,0.8)] transition-transform duration-75 ease-out border-r border-accent/10"
           style={{ transform: curtainLeftTransform }}
         >
-          {/* Gold Edge Fringe */}
           <div 
             className="absolute top-0 right-0 w-12 h-full bg-accent/80"
             style={{ 
@@ -84,7 +106,6 @@ export function CurtainScene() {
           className="absolute top-0 right-0 w-1/2 h-full bg-primary curtain-right shadow-[-20px_0_50px_rgba(0,0,0,0.8)] transition-transform duration-75 ease-out border-l border-accent/10"
           style={{ transform: curtainRightTransform }}
         >
-          {/* Gold Edge Fringe */}
           <div 
             className="absolute top-0 left-0 w-12 h-full bg-accent/80"
             style={{ 
@@ -98,7 +119,7 @@ export function CurtainScene() {
         </div>
       </div>
 
-      {/* Main Greeting - Behind the curtains */}
+      {/* Main Greeting */}
       <section className="sticky top-0 h-svh w-full flex flex-col items-center justify-center overflow-hidden">
         <div className="absolute inset-0 opacity-10 pointer-events-none">
           <div className="absolute top-1/4 left-1/4 text-accent animate-float"><Sparkles className="w-12 h-12" /></div>
@@ -130,7 +151,7 @@ export function CurtainScene() {
       {/* Customization Tool */}
       <button 
         onClick={() => setShowGenerator(!showGenerator)}
-        className="fixed bottom-8 right-8 z-50 p-5 bg-accent text-accent-foreground rounded-full shadow-[0_10px_30px_rgba(250,230,66,0.3)] hover:scale-110 active:scale-95 transition-all flex items-center gap-3 font-bold text-xs uppercase tracking-widest border-2 border-accent-foreground/10"
+        className="fixed bottom-8 right-8 z-50 p-5 bg-accent text-accent-foreground rounded-full shadow-[0_10px_30px_rgba(255,255,200,0.2)] hover:scale-110 active:scale-95 transition-all flex items-center gap-3 font-bold text-xs uppercase tracking-widest border-2 border-accent-foreground/10"
       >
         <Sparkles className="h-5 w-5" />
         Fringe

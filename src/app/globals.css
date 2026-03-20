@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    /* Deep Blue Theme */
+    /* Deep Blue Theme with Light Yellow Accents */
     --background: 222 47% 4%;
     --foreground: 53 94% 96%;
     --card: 222 47% 6%;
@@ -12,18 +12,18 @@
     --popover: 222 47% 4%;
     --popover-foreground: 53 94% 96%;
     --primary: 222 47% 11%;
-    --primary-foreground: 53 94% 62%;
+    --primary-foreground: 60 100% 85%;
     --secondary: 222 47% 8%;
-    --secondary-foreground: 53 94% 62%;
+    --secondary-foreground: 60 100% 85%;
     --muted: 222 20% 12%;
     --muted-foreground: 222 10% 70%;
-    --accent: 45 93% 58%;
+    --accent: 50 100% 85%;
     --accent-foreground: 222 47% 4%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
     --border: 222 30% 15%;
     --input: 222 30% 15%;
-    --ring: 45 93% 58%;
+    --ring: 50 100% 85%;
     --radius: 0.75rem;
   }
 }
@@ -49,8 +49,8 @@
 }
 
 .gold-glow {
-  text-shadow: 0 0 10px rgba(250, 230, 66, 0.4), 
-               0 0 20px rgba(250, 230, 66, 0.2);
+  text-shadow: 0 0 10px rgba(255, 255, 200, 0.4), 
+               0 0 20px rgba(255, 255, 200, 0.2);
 }
 
 .fringe-pattern {
@@ -59,12 +59,12 @@
 }
 
 @keyframes moon-glow {
-  0%, 100% { filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.4)); transform: scale(1); }
-  50% { filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.7)); transform: scale(1.05); }
+  0%, 100% { filter: drop-shadow(0 0 15px rgba(255, 255, 200, 0.5)); transform: scale(1); }
+  50% { filter: drop-shadow(0 0 35px rgba(255, 255, 200, 0.8)); transform: scale(1.03); }
 }
 
 .animate-moon {
-  animation: moon-glow 4s ease-in-out infinite;
+  animation: moon-glow 5s ease-in-out infinite;
 }
 
 @keyframes float {
