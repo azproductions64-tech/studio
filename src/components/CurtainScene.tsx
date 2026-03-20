@@ -13,7 +13,7 @@ export function CurtainScene() {
       if (!containerRef.current) return
       const scrollY = window.scrollY
       const viewportHeight = window.innerHeight
-      // Increased scroll height to accommodate 4 distinct phases
+      // Large scroll area to accommodate distinct phases
       const totalScrollHeight = viewportHeight * 5 
       const progress = Math.min(scrollY / totalScrollHeight, 1)
       setScrollProgress(progress)
@@ -34,7 +34,10 @@ export function CurtainScene() {
   const curtainLeftTransform = `translateX(calc(-${curtainPhaseProgress * 120}% - 25px))`
   const curtainRightTransform = `translateX(calc(${curtainPhaseProgress * 120}% + 25px))`
   
-  // Phase 3: 0.5 to 0.75 - Headline appears
+  // Date visibility: Visible initially, fades out as curtains open (Phase 2)
+  const dateOpacity = Math.max(1 - curtainPhaseProgress * 1.5, 0)
+
+  // Phase 3: 0.5 to 0.75 - Headline appears alone
   const showEidMubarak = scrollProgress > 0.5
   
   // Phase 4: 0.75 to 1.0 - Punchline appears
@@ -42,9 +45,9 @@ export function CurtainScene() {
 
   return (
     <div ref={containerRef} className="relative w-full h-[800vh] bg-background">
-      {/* Background Layer (Moon & Date) - Always visible behind everything */}
+      {/* Background Layer (Moon) - Always visible and persistent */}
       <div className="fixed inset-0 z-10 pointer-events-none overflow-hidden flex flex-col items-center justify-center">
-        <div className="flex flex-col items-center justify-between h-[85%] py-20">
+        <div className="flex flex-col items-center justify-center h-full">
              {/* Moon tilted -30 degrees and positioned lower */}
              <div className="relative animate-moon mt-[100px]" style={{ transform: 'rotate(-30deg)' }}>
                 <svg width="120" height="120" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[0_0_20px_rgba(255,255,200,0.4)]">
@@ -65,18 +68,23 @@ export function CurtainScene() {
                 </svg>
                 <div className="absolute inset-0 blur-3xl bg-accent/10 rounded-full scale-[2.5]" />
              </div>
-             
-             {/* Date at the bottom part - 36px font size */}
-             <div className="text-center mb-10 transition-opacity duration-1000" style={{ opacity: curtainPhaseProgress }}>
-                <p className="text-accent/30 font-serif italic text-sm tracking-[0.5em] mb-4 uppercase">Coming Together</p>
-                <h2 className="text-4xl font-serif text-accent tracking-widest drop-shadow-2xl">
-                  21 . 03 . 2026
-                </h2>
-             </div>
           </div>
       </div>
 
-      {/* Curtain Layer (Covers background initially) */}
+      {/* Date Reveal Layer - Tied to curtain movement */}
+      <div className="fixed inset-0 z-15 pointer-events-none flex items-center justify-center">
+        <div 
+          className="text-center mt-[400px] transition-opacity duration-300" 
+          style={{ opacity: dateOpacity }}
+        >
+          <p className="text-accent/30 font-serif italic text-sm tracking-[0.5em] mb-4 uppercase">Coming Together</p>
+          <h2 className="text-4xl font-serif text-accent tracking-widest drop-shadow-2xl">
+            21 . 03 . 2026
+          </h2>
+        </div>
+      </div>
+
+      {/* Curtain Layer */}
       <div className="fixed inset-0 z-20 pointer-events-none overflow-hidden">
         {/* Left Curtain */}
         <div 
@@ -125,7 +133,7 @@ export function CurtainScene() {
           
           {/* Punchline Phase */}
           <p className={cn(
-            "text-xl md:text-3xl font-serif italic text-muted-foreground/90 max-w-3xl mx-auto leading-relaxed font-light mt-12 transition-all duration-1000 ease-out transform delay-300",
+            "text-xl md:text-3xl font-serif italic text-muted-foreground/90 max-w-3xl mx-auto leading-relaxed font-light mt-12 transition-all duration-1000 ease-out transform",
             showPunchline ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
           )}>
             Wishing you a season of light, a home filled with laughter, and a heart brimming with peace.
