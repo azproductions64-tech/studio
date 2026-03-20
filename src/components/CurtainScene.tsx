@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useRef } from 'react'
 import { RealisticLantern } from './RealisticLantern'
+import { EidiRunner } from './EidiRunner'
 import { cn } from '@/lib/utils'
 
 export function CurtainScene() {
@@ -14,8 +15,8 @@ export function CurtainScene() {
       const scrollY = window.scrollY
       const viewportHeight = window.innerHeight
       // Large scroll area to accommodate distinct phases
-      const totalScrollHeight = viewportHeight * 6 
-      const progress = Math.min(scrollY / totalScrollHeight, 1)
+      const totalScrollHeight = viewportHeight * 10 
+      const progress = Math.min(scrollY / (totalScrollHeight - viewportHeight), 1)
       setScrollProgress(progress)
     }
 
@@ -23,35 +24,38 @@ export function CurtainScene() {
     return () => handleScroll()
   }, [])
 
-  // Phase 1: 0 to 0.2 scroll - Lanterns go up
-  const lanternPhaseProgress = Math.min(scrollProgress / 0.2, 1)
+  // Phase 1: 0 to 0.15 scroll - Lanterns go up
+  const lanternPhaseProgress = Math.min(scrollProgress / 0.15, 1)
   const lanternY = lanternPhaseProgress * -1200
 
-  // Phase 2: 0.2 to 0.5 scroll - Curtains open & Date fades
-  const curtainPhaseProgress = scrollProgress < 0.2 ? 0 : Math.min((scrollProgress - 0.2) / 0.3, 1)
+  // Phase 2: 0.15 to 0.4 scroll - Curtains open & Date fades
+  const curtainPhaseProgress = scrollProgress < 0.15 ? 0 : Math.min((scrollProgress - 0.15) / 0.25, 1)
   const dateOpacity = Math.max(1 - curtainPhaseProgress * 2, 0)
   
   // Curtain transforms with flare (A-shape)
   const curtainLeftTransform = `translateX(calc(-${curtainPhaseProgress * 120}% - 25px))`
   const curtainRightTransform = `translateX(calc(${curtainPhaseProgress * 120}% + 25px))`
 
-  // Phase 3: 0.5 to 0.8 - Moon Lift
-  // Lifts 300px to clear space for the text
-  const moonLiftProgress = scrollProgress < 0.5 ? 0 : Math.min((scrollProgress - 0.5) / 0.3, 1)
+  // Phase 3: 0.4 to 0.65 - Moon Lift
+  const moonLiftProgress = scrollProgress < 0.4 ? 0 : Math.min((scrollProgress - 0.4) / 0.25, 1)
   const moonTransform = `translateY(${moonLiftProgress * -300}px) rotate(-30deg)`
 
-  // Phase 4: 0.8 to 0.95 - Headline appears AFTER moon is lifted
-  const showEidMubarak = scrollProgress > 0.8
+  // Phase 4: 0.65 to 0.8 - Headline appears AFTER moon is lifted
+  const headlineProgress = scrollProgress < 0.65 ? 0 : Math.min((scrollProgress - 0.65) / 0.15, 1)
+  const showEidMubarak = headlineProgress > 0.5
   
-  // Phase 5: 0.95 to 1.0 - Punchline appears at the very end
-  const showPunchline = scrollProgress > 0.95
+  // Phase 5: 0.8 to 0.9 - Punchline appears
+  const punchlineProgress = scrollProgress < 0.8 ? 0 : Math.min((scrollProgress - 0.8) / 0.1, 1)
+  const showPunchline = punchlineProgress > 0.5
+
+  // Phase 6: 0.9 to 1.0 - Game Section appears
+  const showGame = scrollProgress > 0.9
 
   return (
-    <div ref={containerRef} className="relative w-full h-[800vh] bg-background">
+    <div ref={containerRef} className="relative w-full h-[1000vh] bg-background">
       {/* Background Layer (Moon) - Always visible and persistent */}
       <div className="fixed inset-0 z-10 pointer-events-none overflow-hidden flex flex-col items-center justify-center">
         <div className="flex flex-col items-center justify-center h-full">
-             {/* Moon tilted and positioned lower, lifts up on scroll */}
              <div 
                className="relative animate-moon mt-[100px] transition-transform duration-75 ease-out" 
                style={{ transform: moonTransform }}
@@ -68,23 +72,20 @@ export function CurtainScene() {
                     d="M75 15C55 15 35 35 35 55C35 75 55 95 75 95C60 95 20 85 20 55C20 25 60 15 75 15Z" 
                     fill="url(#moonGradient)" 
                   />
-                  <circle cx="45" cy="45" r="3" fill="black" opacity="0.05" />
-                  <circle cx="55" cy="65" r="5" fill="black" opacity="0.03" />
-                  <circle cx="35" cy="75" r="2" fill="black" opacity="0.04" />
                 </svg>
                 <div className="absolute inset-0 blur-3xl bg-accent/10 rounded-full scale-[2.5]" />
              </div>
           </div>
       </div>
 
-      {/* Date Reveal Layer - Only visible while curtains are present */}
+      {/* Date Reveal Layer - Linked to curtain state */}
       <div className="fixed inset-0 z-15 pointer-events-none flex items-center justify-center">
         <div 
           className="text-center mt-[400px] transition-opacity duration-300" 
           style={{ opacity: dateOpacity }}
         >
           <p className="text-accent/30 font-serif italic text-sm tracking-[0.5em] mb-4 uppercase">Coming Together</p>
-          <h2 className="text-4xl font-serif text-accent tracking-widest drop-shadow-2xl">
+          <h2 className="text-[36px] font-serif text-accent tracking-widest drop-shadow-2xl">
             21 . 03 . 2026
           </h2>
         </div>
@@ -129,7 +130,6 @@ export function CurtainScene() {
       {/* Foreground Greeting Layer (Text) */}
       <section className="fixed inset-0 z-30 flex flex-col items-center justify-center pointer-events-none">
         <div className="text-center px-4 max-w-5xl">
-          {/* Headline Phase - Appears only after moon lifts */}
           <h1 className={cn(
             "text-7xl md:text-[10rem] font-headline text-accent animate-glow leading-none tracking-tighter transition-all duration-1000 ease-out transform",
             showEidMubarak ? "opacity-100 translate-y-0" : "opacity-0 translate-y-20"
@@ -137,13 +137,20 @@ export function CurtainScene() {
             Eid Mubarak
           </h1>
           
-          {/* Punchline Phase - Appears on final scroll */}
           <p className={cn(
             "text-xl md:text-3xl font-serif italic text-muted-foreground/90 max-w-3xl mx-auto leading-relaxed font-light mt-12 transition-all duration-1000 ease-out transform",
             showPunchline ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
           )}>
             Wishing you a season of light, a home filled with laughter, and a heart brimming with peace.
           </p>
+        </div>
+
+        {/* Game Reveal Section */}
+        <div className={cn(
+          "absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-4xl p-8 transition-all duration-1000 ease-out pointer-events-auto",
+          showGame ? "translate-y-0 opacity-100" : "translate-y-[100%] opacity-0"
+        )}>
+          <EidiRunner />
         </div>
 
         {/* Scroll Prompt */}
