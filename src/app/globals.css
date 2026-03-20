@@ -59,8 +59,8 @@
 }
 
 @keyframes moon-glow {
-  0%, 100% { filter: drop-shadow(0 0 15px rgba(255, 255, 200, 0.5)); transform: scale(1); }
-  50% { filter: drop-shadow(0 0 35px rgba(255, 255, 200, 0.8)); transform: scale(1.03); }
+  0%, 100% { filter: drop-shadow(0 0 15px rgba(255, 255, 200, 0.5)); }
+  50% { filter: drop-shadow(0 0 35px rgba(255, 255, 200, 0.8)); }
 }
 
 .animate-moon {
@@ -74,4 +74,13 @@
 
 .animate-float {
   animation: float 4s ease-in-out infinite;
+}
+
+@keyframes lantern-glow-pulse {
+  0%, 100% { filter: drop-shadow(0 0 5px rgba(255, 245, 150, 0.3)); }
+  50% { filter: drop-shadow(0 0 25px rgba(255, 245, 150, 0.8)); }
+}
+
+.lantern-on {
+  animation: lantern-glow-pulse 2s ease-in-out infinite;
 }

@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { FringeGenerator } from './FringeGenerator'
 import { Sparkles } from 'lucide-react'
+import { RealisticLantern } from './RealisticLantern'
 import { cn } from '@/lib/utils'
 
 export function CurtainScene() {
@@ -25,11 +26,11 @@ export function CurtainScene() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  const curtainLeftTransform = `translateX(calc(-${scrollProgress * 120}% - 50px))`
-  const curtainRightTransform = `translateX(calc(${scrollProgress * 120}% + 50px))`
+  const curtainLeftTransform = `translateX(calc(-${scrollProgress * 120}% - 100px))`
+  const curtainRightTransform = `translateX(calc(${scrollProgress * 120}% + 100px))`
   
-  const overlayOpacity = 1 - scrollProgress * 4
-  const showGreeting = scrollProgress > 0.95
+  const overlayOpacity = 1 - scrollProgress * 3
+  const showGreeting = scrollProgress > 0.98
 
   return (
     <div ref={containerRef} className="relative w-full h-[400vh] bg-background">
@@ -44,33 +45,22 @@ export function CurtainScene() {
           <div className="flex flex-col items-center gap-12">
              <div className="relative animate-moon">
                 {/* Custom Realistic Crescent Moon SVG */}
-                <svg width="80" height="80" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[0_0_20px_rgba(255,255,200,0.4)]">
+                <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[0_0_20px_rgba(255,255,200,0.4)]">
                   <defs>
                     <radialGradient id="moonGradient" cx="50%" cy="50%" r="50%" fx="30%" fy="30%">
                       <stop offset="0%" stopColor="#FFFDE7" />
                       <stop offset="70%" stopColor="#FFF9C4" />
                       <stop offset="100%" stopColor="#FFF59D" />
                     </radialGradient>
-                    <filter id="crater" x="-20%" y="-20%" width="140%" height="140%">
-                      <feGaussianBlur in="SourceAlpha" stdDeviation="0.5" />
-                      <feOffset dx="0.5" dy="0.5" result="offsetblur" />
-                      <feComponentTransfer>
-                        <feFuncA type="linear" slope="0.3" />
-                      </feComponentTransfer>
-                      <feMerge>
-                        <feMergeNode />
-                        <feMergeNode in="SourceGraphic" />
-                      </feMerge>
-                    </filter>
                   </defs>
                   <path 
                     d="M75 15C55 15 35 35 35 55C35 75 55 95 75 95C60 95 20 85 20 55C20 25 60 15 75 15Z" 
                     fill="url(#moonGradient)" 
                   />
                   {/* Subtle Texture/Craters */}
-                  <circle cx="35" cy="45" r="2" fill="black" opacity="0.05" filter="url(#crater)" />
-                  <circle cx="42" cy="60" r="3" fill="black" opacity="0.05" filter="url(#crater)" />
-                  <circle cx="30" cy="55" r="1.5" fill="black" opacity="0.05" filter="url(#crater)" />
+                  <circle cx="35" cy="45" r="2" fill="black" opacity="0.03" />
+                  <circle cx="42" cy="60" r="3" fill="black" opacity="0.03" />
+                  <circle cx="30" cy="55" r="1.5" fill="black" opacity="0.03" />
                 </svg>
                 <div className="absolute inset-0 blur-3xl bg-accent/10 rounded-full scale-[2.5]" />
              </div>
@@ -121,6 +111,20 @@ export function CurtainScene() {
 
       {/* Main Greeting */}
       <section className="sticky top-0 h-svh w-full flex flex-col items-center justify-center overflow-hidden">
+        {/* Lanterns Layer */}
+        <div className="absolute inset-0 pointer-events-none z-0">
+          {/* Left Side Lanterns (3) */}
+          <div className="absolute left-[10%] top-[15%] pointer-events-auto"><RealisticLantern size={120} delay="0s" /></div>
+          <div className="absolute left-[5%] top-[50%] pointer-events-auto"><RealisticLantern size={80} delay="1s" /></div>
+          <div className="absolute left-[15%] bottom-[15%] pointer-events-auto"><RealisticLantern size={150} delay="2s" /></div>
+
+          {/* Right Side Lanterns (4) */}
+          <div className="absolute right-[10%] top-[20%] pointer-events-auto"><RealisticLantern size={100} delay="0.5s" /></div>
+          <div className="absolute right-[5%] top-[40%] pointer-events-auto"><RealisticLantern size={70} delay="1.5s" /></div>
+          <div className="absolute right-[18%] top-[60%] pointer-events-auto"><RealisticLantern size={130} delay="2.5s" /></div>
+          <div className="absolute right-[8%] bottom-[10%] pointer-events-auto"><RealisticLantern size={90} delay="3s" /></div>
+        </div>
+
         <div className="absolute inset-0 opacity-10 pointer-events-none">
           <div className="absolute top-1/4 left-1/4 text-accent animate-float"><Sparkles className="w-12 h-12" /></div>
           <div className="absolute bottom-1/4 right-1/4 text-accent animate-float" style={{ animationDelay: '2s' }}><Sparkles className="w-10 h-10" /></div>
