@@ -30,17 +30,23 @@ export function CurtainScene() {
   // Phase 2: 0.2 to 0.5 scroll - Curtains open
   const curtainPhaseProgress = scrollProgress < 0.2 ? 0 : Math.min((scrollProgress - 0.2) / 0.3, 1)
   
-  // Curtain transforms with flare
+  // Curtain transforms with flare (A-shape)
   const curtainLeftTransform = `translateX(calc(-${curtainPhaseProgress * 120}% - 25px))`
   const curtainRightTransform = `translateX(calc(${curtainPhaseProgress * 120}% + 25px))`
   
-  // Date visibility: Visible initially, fades out as curtains open (Phase 2)
+  // Date visibility: Visible only during Phase 1 and 2, fades out as curtains open
+  // It should be fully gone by the time curtains are fully open (at scroll 0.5)
   const dateOpacity = Math.max(1 - curtainPhaseProgress * 1.5, 0)
 
-  // Phase 3: 0.5 to 0.75 - Headline appears alone
+  // Phase 3 & 4: Moon Lift
+  // Starts lifting when curtains are fully open (0.5) and reaches peak at the end (1.0)
+  const moonLiftProgress = scrollProgress < 0.5 ? 0 : (scrollProgress - 0.5) / 0.5
+  const moonTransform = `translateY(${moonLiftProgress * -300}px) rotate(-30deg)`
+
+  // Phase 3: 0.5 to 0.8 - Headline appears alone
   const showEidMubarak = scrollProgress > 0.5
   
-  // Phase 4: 0.75 to 1.0 - Punchline appears
+  // Phase 4: 0.8 to 1.0 - Punchline appears
   const showPunchline = scrollProgress > 0.8
 
   return (
@@ -48,8 +54,11 @@ export function CurtainScene() {
       {/* Background Layer (Moon) - Always visible and persistent */}
       <div className="fixed inset-0 z-10 pointer-events-none overflow-hidden flex flex-col items-center justify-center">
         <div className="flex flex-col items-center justify-center h-full">
-             {/* Moon tilted -30 degrees and positioned lower */}
-             <div className="relative animate-moon mt-[100px]" style={{ transform: 'rotate(-30deg)' }}>
+             {/* Moon tilted and positioned lower, lifts up on scroll */}
+             <div 
+               className="relative animate-moon mt-[100px] transition-transform duration-75 ease-out" 
+               style={{ transform: moonTransform }}
+             >
                 <svg width="120" height="120" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[0_0_20px_rgba(255,255,200,0.4)]">
                   <defs>
                     <radialGradient id="moonGradient" cx="50%" cy="50%" r="50%" fx="30%" fy="30%">
@@ -71,7 +80,7 @@ export function CurtainScene() {
           </div>
       </div>
 
-      {/* Date Reveal Layer - Tied to curtain movement */}
+      {/* Date Reveal Layer - Only visible while curtains are present */}
       <div className="fixed inset-0 z-15 pointer-events-none flex items-center justify-center">
         <div 
           className="text-center mt-[400px] transition-opacity duration-300" 
@@ -123,7 +132,7 @@ export function CurtainScene() {
       {/* Foreground Greeting Layer (Text) */}
       <section className="fixed inset-0 z-30 flex flex-col items-center justify-center pointer-events-none">
         <div className="text-center px-4 max-w-5xl">
-          {/* Headline Phase */}
+          {/* Headline Phase - Appears first after curtains open */}
           <h1 className={cn(
             "text-7xl md:text-[10rem] font-headline text-accent animate-glow leading-none tracking-tighter transition-all duration-1000 ease-out transform",
             showEidMubarak ? "opacity-100 translate-y-0" : "opacity-0 translate-y-20"
@@ -131,7 +140,7 @@ export function CurtainScene() {
             Eid Mubarak
           </h1>
           
-          {/* Punchline Phase */}
+          {/* Punchline Phase - Appears on final scroll */}
           <p className={cn(
             "text-xl md:text-3xl font-serif italic text-muted-foreground/90 max-w-3xl mx-auto leading-relaxed font-light mt-12 transition-all duration-1000 ease-out transform",
             showPunchline ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
