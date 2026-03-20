@@ -6,23 +6,22 @@ import { cn } from '@/lib/utils'
 interface RealisticLanternProps {
   size?: number;
   className?: string;
-  delay?: string;
   topOffset?: number; // Distance from top of curtain to lantern ring
 }
 
-export function RealisticLantern({ size = 100, className, delay = "0s", topOffset = 0 }: RealisticLanternProps) {
+export function RealisticLantern({ size = 100, className, topOffset = 0 }: RealisticLanternProps) {
   const [isLit, setIsLit] = useState(false)
   const [isToggled, setIsToggled] = useState(false)
   const [isShaking, setIsShaking] = useState(false)
 
-  // Auto-ignite after drop animation
+  // Auto-ignite immediately
   useEffect(() => {
     const igniteTimeout = setTimeout(() => {
       setIsLit(true)
-    }, 2500 + parseFloat(delay) * 1000) // Delay + drop duration
+    }, 500)
     
     return () => clearTimeout(igniteTimeout)
-  }, [delay])
+  }, [])
 
   const handleToggle = (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -38,7 +37,7 @@ export function RealisticLantern({ size = 100, className, delay = "0s", topOffse
   return (
     <div 
       className={cn(
-        "relative cursor-pointer transition-all duration-700 ease-in-out lantern-drop-anim",
+        "relative cursor-pointer transition-all duration-700 ease-in-out",
         isLit && !isToggled && "lantern-on",
         isLit && isToggled && "lantern-on-intense",
         isShaking && "lantern-shake-anim",
@@ -47,7 +46,6 @@ export function RealisticLantern({ size = 100, className, delay = "0s", topOffse
       style={{ 
         width: size, 
         height: size * 1.6,
-        animationDelay: `calc(1s + ${delay})`,
         marginTop: topOffset
       }}
       onClick={handleToggle}
